@@ -1,5 +1,6 @@
 using System;
 using UnityEditor;
+using System.Linq;
 using System.Reflection;
 using UnityEngine.UIElements;
 using EditorAttributes.Editor.Utility;
@@ -22,16 +23,13 @@ namespace EditorAttributes.Editor
 
         private bool IsPropertyInherited(SerializedProperty property, HideInChildrenAttribute attribute)
         {
-            Type targetObjectType = property.serializedObject.targetObject.GetType();
+            Type targetObjectType = ReflectionUtils.GetNestedObjectType(property, out _) ?? property.serializedObject.targetObject.GetType();
             FieldInfo fieldInfo = ReflectionUtils.FindField(property.name, property);
 
-            foreach (var type in attribute.ChildTypes)
-            {
-                if (targetObjectType != type)
-                    return false;
-            }
+            if (fieldInfo == null)
+                return false;
 
-            return targetObjectType != fieldInfo.DeclaringType;
+            return targetObjectType != fieldInfo.DeclaringType && (attribute.ChildTypes.Length == 0 || attribute.ChildTypes.Contains(targetObjectType));
         }
     }
 }

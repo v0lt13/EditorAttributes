@@ -1,6 +1,7 @@
 {
 	"name": "com.v0lt.editor-attributes",
-	"version": "3.0.4",
+	"version": "3.1.0",
+	"unity": "6000.3",
 	"displayName": "EditorAttributes",
 	"description": "EditorAttributes is a unity package that adds some extra editor attributes to your project to easly customize your editors without having to write any editor code.",
 	"changelogUrl": "https://editorattributesdocs.readthedocs.io/en/latest/changelogs.html",

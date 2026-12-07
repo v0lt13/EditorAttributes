@@ -325,14 +325,14 @@ namespace EditorAttributes.Editor
             new(Unit.Permyriad, "‱", UnitCategory.Percentage, 0.0001d),
         };
 
-        internal static Dictionary<(string from, string to), UnitConverter> UNIT_CONVERSION_MAP = new();
+        internal static Dictionary<(string from, string to), UnitConverter> UnitConversionMap = new();
 
         internal static UnitConverter GetConversion(string from, string to)
         {
-            if (UNIT_CONVERSION_MAP.Count == 0)
-                UNIT_CONVERSION_MAP = GenerateConversionMap();
+            if (UnitConversionMap.Count == 0)
+                UnitConversionMap = GenerateConversionMap();
 
-            if (UNIT_CONVERSION_MAP.TryGetValue((from, to), out var converter))
+            if (UnitConversionMap.TryGetValue((from, to), out var converter))
                 return converter;
 
             return null;

@@ -20,12 +20,6 @@ namespace EditorAttributes.Editor
             HelpBox errorBox = new();
             HelpBox helpBox = new(validateAttribute.ValidationMessage, (HelpBoxMessageType)validateAttribute.Severety);
 
-            if (CanApplyGlobalColor)
-            {
-                helpBox.style.color = EditorExtension.GLOBAL_COLOR;
-                helpBox.style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-            }
-
             root.Add(propertyField);
             root.Add(helpBox);
 

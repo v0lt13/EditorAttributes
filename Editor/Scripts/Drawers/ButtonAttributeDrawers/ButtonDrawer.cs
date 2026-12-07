@@ -17,8 +17,8 @@ namespace EditorAttributes.Editor
         [Serializable]
         private class FunctionParamData
         {
-            public Dictionary<string, bool> foldouts = new();
-            public Dictionary<string, object[]> parameterValues = new();
+            internal Dictionary<string, bool> foldouts = new();
+            internal Dictionary<string, object[]> parameterValues = new();
         }
 
         internal const string PARAMS_DATA_LOCATION = "ProjectSettings/EditorAttributes";
@@ -30,9 +30,6 @@ namespace EditorAttributes.Editor
             if (functionParameters.Length == 0)
             {
                 VisualElement button = MakeButton(function, buttonAttribute, () => InvokeFunctionOnAllTargets(targets, function.Name, null, buttonAttribute.MakeDirty));
-
-                if (EditorExtension.GLOBAL_COLOR != EditorExtension.DEFAULT_GLOBAL_COLOR)
-                    button.style.color = EditorExtension.GLOBAL_COLOR;
 
                 return button;
             }
@@ -76,12 +73,6 @@ namespace EditorAttributes.Editor
                 foldout.style.unityFontStyleAndWeight = FontStyle.Bold;
                 foldout.style.paddingLeft = 15f;
 
-                if (EditorExtension.GLOBAL_COLOR != EditorExtension.DEFAULT_GLOBAL_COLOR)
-                {
-                    button.style.color = EditorExtension.GLOBAL_COLOR;
-                    foldout.style.color = EditorExtension.GLOBAL_COLOR;
-                }
-
                 foldout.RegisterValueChangedCallback((callback) => foldouts[function] = callback.newValue);
 
                 // Create parameter fields
@@ -96,9 +87,6 @@ namespace EditorAttributes.Editor
                     }
 
                     VisualElement field = PropertyDrawerBase.CreateFieldForType(parameter.ParameterType, parameter.Name, ConvertParameterValue(parameter.ParameterType, parameterValues[function][i]));
-
-                    if (EditorExtension.GLOBAL_COLOR != EditorExtension.DEFAULT_GLOBAL_COLOR)
-                        ColorUtils.ApplyColor(field, EditorExtension.GLOBAL_COLOR);
 
                     int index = i; // Local copy for the lambda
 
@@ -274,15 +262,9 @@ namespace EditorAttributes.Editor
             }
         }
 
-#if UNITY_6000_4_OR_NEWER
         internal static string GetFileName(object target) => $"{(target as Object).GetEntityId()}_{target}_ButtonParameterData.json";
 
         internal static string GetFunctionID(MethodInfo function, object target) => $"{(target as Object).GetEntityId()}_{target}_{function.Name}_{string.Join("_", function.GetParameters().Select(param => param.ParameterType.Name))}";
-#else
-        internal static string GetFileName(object target) => $"{(target as Object).GetInstanceID()}_{target}_ButtonParameterData.json";
-
-        internal static string GetFunctionID(MethodInfo function, object target) => $"{(target as Object).GetInstanceID()}_{target}_{function.Name}_{string.Join("_", function.GetParameters().Select(param => param.ParameterType.Name))}";
-#endif
 
         internal static bool IsButtonFunction(MethodInfo function, out bool serializeParameters)
         {

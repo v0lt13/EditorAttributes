@@ -17,8 +17,8 @@ namespace EditorAttributes.Editor
 #endif
     public class EditorExtension : UnityEditor.Editor
     {
-        public static readonly Color DEFAULT_GLOBAL_COLOR = new(0.8f, 0.8f, 0.8f, 1.0f);
-        public static Color GLOBAL_COLOR = DEFAULT_GLOBAL_COLOR;
+        public static readonly Color DEFAULT_GLOBAL_COLOR = Color.gray8;
+        public static Color GlobalColor = DEFAULT_GLOBAL_COLOR;
 
         private string buttonParamsDataFilePath;
 
@@ -65,8 +65,8 @@ namespace EditorAttributes.Editor
             if (target == null)
                 ButtonDrawer.DeleteParamsData(buttonParamsDataFilePath);
 
-            EditorHandles.handleProperties.Clear();
-            EditorHandles.boundsHandleList.Clear();
+            EditorHandles.HandleProperties.Clear();
+            EditorHandles.BoundsHandleList.Clear();
         }
 
         void OnSceneGUI() => EditorHandles.DrawHandles();
@@ -74,7 +74,7 @@ namespace EditorAttributes.Editor
         public override VisualElement CreateInspectorGUI()
         {
             // Reset the global color per component GUI so it doesnt leak from other components
-            GLOBAL_COLOR = DEFAULT_GLOBAL_COLOR;
+            GlobalColor = DEFAULT_GLOBAL_COLOR;
 
             VisualElement root = new();
 
@@ -318,20 +318,25 @@ namespace EditorAttributes.Editor
             foreach (var function in functions)
             {
                 var buttonAttribute = function.GetCustomAttribute<ButtonAttribute>();
-                var colorAttribute = function?.GetCustomAttribute<GUIColorAttribute>();
+                var colorAttribute = function.GetCustomAttribute<GUIColorAttribute>();
+                var colorFieldAttribute = function.GetCustomAttribute<ColorFieldAttribute>();
 
-                if (colorAttribute != null)
+                VisualElement button = ButtonDrawer.DrawButton(function, buttonAttribute, buttonFoldouts, buttonParameterValues, targets);
+                MemberInfo conditionalProperty = ReflectionUtils.GetValidMemberInfo(buttonAttribute.ConditionName, target);
+
+                if (colorFieldAttribute != null)
                 {
-                    GUIColorDrawer.ColorField(root, colorAttribute);
+                    ColorFieldDrawer.ColorField(button, colorFieldAttribute);
+                }
+                else if (colorAttribute != null)
+                {
+                    GUIColorDrawer.ColorField(button, colorAttribute);
                     prevColor = colorAttribute;
                 }
                 else if (prevColor != null)
                 {
-                    GUIColorDrawer.ColorField(root, prevColor);
+                    GUIColorDrawer.ColorField(button, prevColor);
                 }
-
-                VisualElement button = ButtonDrawer.DrawButton(function, buttonAttribute, buttonFoldouts, buttonParameterValues, targets);
-                MemberInfo conditionalProperty = ReflectionUtils.GetValidMemberInfo(buttonAttribute.ConditionName, target);
 
                 button.RegisterCallback<FocusOutEvent>((callback) => ButtonDrawer.SaveParamsData(functions, target, buttonFoldouts, buttonParameterValues));
 

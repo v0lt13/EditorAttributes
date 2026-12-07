@@ -16,9 +16,6 @@ namespace EditorAttributes.Editor
             HelpBox errorBox = new();
             HelpBox helpBox = new(string.Empty, (HelpBoxMessageType)helpBoxAttribute.MessageType);
 
-            if (EditorExtension.GLOBAL_COLOR != EditorExtension.DEFAULT_GLOBAL_COLOR)
-                helpBox.style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-
             root.Add(propertyField);
             root.Add(helpBox);
 

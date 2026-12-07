@@ -9,22 +9,23 @@ namespace EditorAttributes.Editor
 {
     internal static class EditorHandles
     {
-        internal static Dictionary<string, (SerializedProperty serializedProperty, DrawHandleAttribute drawHandleAttribute)> handleProperties = new();
-        internal static Dictionary<string, BoxBoundsHandle> boundsHandleList = new();
+        internal static Dictionary<string, BoxBoundsHandle> BoundsHandleList = new();
+        internal static Dictionary<string, (SerializedProperty serializedProperty, DrawHandleAttribute drawHandleAttribute)> HandleProperties = new();
 
         internal static void DrawHandles()
         {
-            foreach (var value in handleProperties.Values)
+            foreach (var value in HandleProperties.Values)
             {
                 SerializedProperty serializedProperty = value.serializedProperty;
                 DrawHandleAttribute drawHandleAttribute = value.drawHandleAttribute;
 
                 try
                 {
-                    const float labelPositionAdd = 0.3f;
+                    const float LabelPositionAdd = 0.3f;
                     var target = serializedProperty.serializedObject.targetObject as Component;
 
-                    if (drawHandleAttribute.HandleSpace == Space.Self)
+                    // Ignore bounds since they are axis aligned
+                    if (drawHandleAttribute.HandleSpace == Space.Self && serializedProperty.propertyType is not SerializedPropertyType.Bounds or SerializedPropertyType.BoundsInt)
                         Handles.matrix = target.transform.localToWorldMatrix;
 
                     Handles.color = ColorUtils.ColorAttributeToColor(drawHandleAttribute);
@@ -40,116 +41,125 @@ namespace EditorAttributes.Editor
                             break;
 
                         case SerializedPropertyType.Vector2:
+                        {
                             Vector2 positionVector2 = serializedProperty.vector2Value;
                             Vector3 handlePositionVector2 = Handles.PositionHandle(positionVector2, Quaternion.identity);
 
                             serializedProperty.vector2Value = handlePositionVector2;
 
-                            Handles.Label(VectorUtils.AddVector(positionVector2, labelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
-                            break;
+                            Handles.Label(VectorUtils.AddVector(positionVector2, LabelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
+                        }
+                        break;
 
                         case SerializedPropertyType.Vector3:
+                        {
                             Vector3 positionVector3 = serializedProperty.vector3Value;
                             Vector3 handlePositionVector3 = Handles.PositionHandle(positionVector3, Quaternion.identity);
 
                             serializedProperty.vector3Value = handlePositionVector3;
 
-                            Handles.Label(VectorUtils.AddVector(positionVector3, labelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
-                            break;
+                            Handles.Label(VectorUtils.AddVector(positionVector3, LabelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
+                        }
+                        break;
 
                         case SerializedPropertyType.Vector2Int:
+                        {
                             Vector2Int positionVector2Int = serializedProperty.vector2IntValue;
                             Vector3 handlePositionVector2Int = Handles.PositionHandle(VectorUtils.Vector2IntToVector2(positionVector2Int), Quaternion.identity);
 
                             serializedProperty.vector2IntValue = VectorUtils.Vector2ToVector2Int(handlePositionVector2Int);
 
-                            Handles.Label(VectorUtils.AddVector(VectorUtils.Vector2IntToVector2(positionVector2Int), labelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
-                            break;
+                            Handles.Label(VectorUtils.AddVector(VectorUtils.Vector2IntToVector2(positionVector2Int), LabelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
+                        }
+                        break;
 
                         case SerializedPropertyType.Vector3Int:
+                        {
                             Vector3Int positionVector3Int = serializedProperty.vector3IntValue;
                             Vector3 handlePositionVector3Int = Handles.PositionHandle(positionVector3Int, Quaternion.identity);
 
                             serializedProperty.vector3IntValue = VectorUtils.Vector3ToVector3Int(handlePositionVector3Int);
 
-                            Handles.Label(VectorUtils.AddVector(positionVector3Int, labelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
-                            break;
+                            Handles.Label(VectorUtils.AddVector(positionVector3Int, LabelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
+                        }
+                        break;
 
                         case SerializedPropertyType.Bounds:
+                        {
                             Bounds boundsValue = serializedProperty.boundsValue;
 
-                            boundsHandleList.TryGetValue(serializedProperty.propertyPath, out BoxBoundsHandle boundsHandle);
+                            BoundsHandleList.TryGetValue(serializedProperty.propertyPath, out BoxBoundsHandle boundsHandle);
 
-                            Vector3 targetPosition = target.transform.position;
-                            Quaternion targetRotation = target.transform.rotation;
-
-                            boundsHandle.center = boundsValue.center;
+                            boundsHandle.center = drawHandleAttribute.HandleSpace == Space.World ? boundsValue.center : target.transform.TransformPoint(boundsValue.center);
                             boundsHandle.size = boundsValue.size;
 
                             boundsHandle.DrawHandle();
 
-                            serializedProperty.boundsValue = new Bounds(boundsHandle.center, boundsHandle.size);
-                            break;
+                            serializedProperty.boundsValue = new Bounds(drawHandleAttribute.HandleSpace == Space.World ? boundsHandle.center : target.transform.InverseTransformPoint(boundsHandle.center), boundsHandle.size);
+                        }
+                        break;
 
                         case SerializedPropertyType.BoundsInt:
+                        {
                             BoundsInt boundsIntValue = serializedProperty.boundsIntValue;
 
-                            boundsHandleList.TryGetValue(serializedProperty.propertyPath, out boundsHandle);
+                            BoundsHandleList.TryGetValue(serializedProperty.propertyPath, out BoxBoundsHandle boundsHandle);
 
-                            targetPosition = target.transform.position;
-                            targetRotation = target.transform.rotation;
-
-                            boundsHandle.center = boundsIntValue.center;
+                            boundsHandle.center = drawHandleAttribute.HandleSpace == Space.World ? boundsIntValue.center : target.transform.TransformPoint(boundsIntValue.center);
                             boundsHandle.size = boundsIntValue.size;
 
                             boundsHandle.DrawHandle();
 
-                            boundsValue = new Bounds(boundsHandle.center, boundsHandle.size);
+                            Bounds boundsValue = new(drawHandleAttribute.HandleSpace == Space.World ? boundsHandle.center : target.transform.InverseTransformPoint(boundsHandle.center), boundsHandle.size);
+
                             boundsIntValue.SetMinMax(Vector3Int.RoundToInt(boundsValue.min), Vector3Int.RoundToInt(boundsValue.max));
                             serializedProperty.boundsIntValue = boundsIntValue;
-                            break;
+                        }
+                        break;
 
                         case SerializedPropertyType.Rect:
+                        {
                             Rect rectValue = serializedProperty.rectValue;
 
-                            boundsHandleList.TryGetValue(serializedProperty.propertyPath, out boundsHandle);
-
-                            targetPosition = target.transform.position;
-                            targetRotation = target.transform.rotation;
+                            BoundsHandleList.TryGetValue(serializedProperty.propertyPath, out BoxBoundsHandle boundsHandle);
 
                             boundsHandle.center = rectValue.center;
                             boundsHandle.size = rectValue.size;
 
                             boundsHandle.DrawHandle();
 
-                            serializedProperty.rectValue = new Rect() {
-                                size = boundsHandle.size, // 'size' must be assigned first
-                                center = boundsHandle.center, // otherwise the new position will be wrong.
+                            serializedProperty.rectValue = new Rect()
+                            {
+                                size = boundsHandle.size,
+                                center = boundsHandle.center,
                             };
-                            break;
+                        }
+                        break;
 
                         case SerializedPropertyType.RectInt:
+                        {
                             RectInt rectIntValue = serializedProperty.rectIntValue;
 
-                            boundsHandleList.TryGetValue(serializedProperty.propertyPath, out boundsHandle);
-
-                            targetPosition = target.transform.position;
-                            targetRotation = target.transform.rotation;
+                            BoundsHandleList.TryGetValue(serializedProperty.propertyPath, out BoxBoundsHandle boundsHandle);
 
                             boundsHandle.center = rectIntValue.center;
                             boundsHandle.size = VectorUtils.Vector2IntToVector2(rectIntValue.size);
 
                             boundsHandle.DrawHandle();
 
-                            rectValue = new Rect() {
+                            Rect rectValue = new()
+                            {
                                 size = boundsHandle.size,
                                 center = boundsHandle.center
                             };
+
                             rectIntValue.SetMinMax(Vector2Int.RoundToInt(rectValue.min), Vector2Int.RoundToInt(rectValue.max));
                             serializedProperty.rectIntValue = rectIntValue;
-                            break;
+                        }
+                        break;
 
                         case SerializedPropertyType.Generic: // SimpleTransform type
+                        {
                             SimpleTransform transformValue = GetSimpleTransformValuesFromSerializedProperty(serializedProperty);
                             Vector3 positionValue = transformValue.position;
                             Quaternion rotationValue = transformValue.QuaternionRotation;
@@ -159,10 +169,11 @@ namespace EditorAttributes.Editor
                             transformValue.position = positionValue;
                             transformValue.rotation = rotationValue.eulerAngles;
 
-                            Handles.Label(VectorUtils.AddVector(positionValue, labelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
+                            Handles.Label(VectorUtils.AddVector(positionValue, LabelPositionAdd), serializedProperty.displayName, EditorStyles.boldLabel);
 
                             SetSimpleTransformValueFromSerializedProperty(serializedProperty, transformValue);
-                            break;
+                        }
+                        break;
                     }
 
                     Handles.matrix = Matrix4x4.identity;
@@ -170,7 +181,7 @@ namespace EditorAttributes.Editor
                 }
                 catch (ObjectDisposedException)
                 {
-                    handleProperties.Remove(serializedProperty.propertyPath);
+                    HandleProperties.Remove(serializedProperty.propertyPath);
                     break;
                 }
             }

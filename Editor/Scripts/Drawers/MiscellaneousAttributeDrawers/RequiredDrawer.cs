@@ -25,12 +25,6 @@ namespace EditorAttributes.Editor
             HelpBox helpBox = new($"The field <b>{property.displayName}</b> must be assigned", HelpBoxMessageType.Error);
             Button fixButton = new(() => FixNullReference(property, requiredAttribute)) { text = "Fix" };
 
-            if (CanApplyGlobalColor)
-            {
-                helpBox.style.color = EditorExtension.GLOBAL_COLOR;
-                helpBox.style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-            }
-
             if (requiredAttribute.FixMode != ReferenceFixMode.None)
                 helpBox.Add(fixButton);
 

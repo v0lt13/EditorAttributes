@@ -41,8 +41,6 @@ namespace EditorAttributes.Editor
                 }
             });
 
-            tagField.RegisterCallbackOnce<GeometryChangedEvent>((callback) => tagField.Q(className: TagField.inputUssClassName).style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f);
-
             return tagField;
         }
 

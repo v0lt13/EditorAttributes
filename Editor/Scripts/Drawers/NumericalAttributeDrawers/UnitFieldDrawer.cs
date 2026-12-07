@@ -39,7 +39,7 @@ namespace EditorAttributes.Editor
                         tooltip = unitFieldAttribute.DisplayUnit,
                         style =
                         {
-                            color = CanApplyGlobalColor ? EditorExtension.GLOBAL_COLOR : Color.gray,
+                            color = Color.gray,
                             unityTextAlign = TextAnchor.MiddleRight,
                             flexGrow = 1f,
                             flexShrink = 1f

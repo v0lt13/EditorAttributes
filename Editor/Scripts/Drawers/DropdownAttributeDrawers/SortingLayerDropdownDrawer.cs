@@ -31,7 +31,6 @@ namespace EditorAttributes.Editor
             });
 
             maskField.TrackPropertyValue(property, (trackedProperty) => maskField.SetValueWithoutNotify(trackedProperty.intValue));
-            maskField.RegisterCallbackOnce<GeometryChangedEvent>((callback) => maskField.Q(className: MaskField.inputUssClassName).style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f);
 
             return maskField;
         }
