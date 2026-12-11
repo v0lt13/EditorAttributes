@@ -29,7 +29,7 @@ namespace EditorAttributes.Editor
 
         private string messageBoxText;
 
-        void OnValidate() => UnitConverter.UNIT_CONVERSION_MAP = UnitConverter.GenerateConversionMap();
+        void OnValidate() => UnitConverter.UnitConversionMap = UnitConverter.GenerateConversionMap();
 
         internal void AddCustomDefinitions()
         {
@@ -139,17 +139,17 @@ namespace EditorAttributes.Editor
 
             inspectorElement.Q<Toggle>("unity-input-disableEditorExtension").RegisterValueChangedCallback((changeEvent) =>
             {
-                const string disableEditorExtensionDefine = "DISABLE_EDITOR_EXTENTION";
+                const string DisableEditorExtensionDefine = "DISABLE_EDITOR_EXTENTION";
 
                 if (changeEvent.newValue) // Enabled
                 {
-                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Standalone, disableEditorExtensionDefine);
+                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Standalone, DisableEditorExtensionDefine);
                 }
                 else // Disabled
                 {
                     PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone, out string[] defines);
 
-                    defines = defines.Where((define) => define != disableEditorExtensionDefine).ToArray();
+                    defines = defines.Where((define) => define != DisableEditorExtensionDefine).ToArray();
 
                     PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Standalone, defines);
                 }

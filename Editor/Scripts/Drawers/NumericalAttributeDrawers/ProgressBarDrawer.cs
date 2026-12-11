@@ -24,12 +24,6 @@ namespace EditorAttributes.Editor
 
             SetProgressBarValue(property);
 
-            progressBar.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
-            {
-                if (CanApplyGlobalColor)
-                    progressBar.Q(className: AbstractProgressBar.progressUssClassName).style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-            });
-
             progressBar.TrackPropertyValue(property, SetProgressBarValue);
 
             return progressBar;

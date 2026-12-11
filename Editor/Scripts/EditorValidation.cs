@@ -20,7 +20,7 @@ namespace EditorAttributes.Editor
     [InitializeOnLoad]
     public class EditorValidation : IPreprocessBuildWithReport
     {
-        private static int BUILD_KILLERS;
+        private static int BuildKillers;
 
         public int callbackOrder => 0;
 
@@ -28,12 +28,12 @@ namespace EditorAttributes.Editor
 
         public void OnPreprocessBuild(BuildReport report)
         {
-            BUILD_KILLERS = 0;
+            BuildKillers = 0;
 
             if (!EditorAttributesSettings.instance.disableBuildValidation)
                 ValidateAll();
 
-            if (BUILD_KILLERS != 0)
+            if (BuildKillers != 0)
                 throw new BuildFailedException("Validation Failed");
         }
 
@@ -183,7 +183,7 @@ namespace EditorAttributes.Editor
                     {
                         if (requiredAttribute.BuildKiller)
                         {
-                            BUILD_KILLERS++;
+                            BuildKillers++;
                             validationMessage = "<color=#FF0000><b>(Build Killer)</b></color> " + validationMessage;
                         }
 
@@ -210,7 +210,7 @@ namespace EditorAttributes.Editor
 
                         if (isBuildKiller)
                         {
-                            BUILD_KILLERS++;
+                            BuildKillers++;
                             validationMessage = "<color=#FF0000><b>(Build Killer)</b></color> " + validationMessage;
                         }
 

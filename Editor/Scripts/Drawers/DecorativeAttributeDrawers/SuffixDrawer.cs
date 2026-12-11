@@ -24,13 +24,13 @@ namespace EditorAttributes.Editor
                     marginLeft = suffixAttribute.Offset,
                     unityTextAlign = TextAnchor.MiddleRight,
                     alignSelf = Align.Center,
-                    overflow = Overflow.Hidden
+                    overflow = Overflow.Hidden,
+                    color = Color.gray
                 }
             };
 
             root.style.flexDirection = FlexDirection.Row;
             propertyField.style.flexGrow = 1f;
-            suffixLabel.style.color = suffixLabel.style.color = CanApplyGlobalColor ? EditorExtension.GLOBAL_COLOR : Color.gray;
 
             root.Add(propertyField);
             root.Add(suffixLabel);

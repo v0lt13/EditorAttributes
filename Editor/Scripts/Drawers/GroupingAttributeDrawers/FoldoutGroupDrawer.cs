@@ -34,7 +34,7 @@ namespace EditorAttributes.Editor
             foldout.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
             {
                 var toggle = foldout.Q<Toggle>();
-                toggle.style.backgroundColor = CanApplyGlobalColor ? EditorExtension.GLOBAL_COLOR / 3f : new Color(0.1f, 0.1f, 0.1f, 0.2f);
+                toggle.style.backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.2f);
 
                 // Register this callback later since value changed callbacks are called on inspector initalization and we don't want to save values on initalization
                 foldout.RegisterValueChangedCallback((callback) => EditorPrefs.SetBool(foldoutSaveKey, callback.newValue));

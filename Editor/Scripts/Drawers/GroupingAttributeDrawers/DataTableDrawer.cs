@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEditor;
 using UnityEngine.UIElements;
 using UnityEditor.UIElements;
-using EditorAttributes.Editor.Utility;
 using System.Threading.Tasks;
 
 namespace EditorAttributes.Editor
@@ -34,8 +33,7 @@ namespace EditorAttributes.Editor
                     marginRight = 50f,
                     maxWidth = 100f,
                     width = 100f,
-                    alignSelf = Align.Center,
-                    color = EditorExtension.GLOBAL_COLOR
+                    alignSelf = Align.Center
                 }
             };
 
@@ -61,7 +59,6 @@ namespace EditorAttributes.Editor
                 {
                     Label propertyLabel = new(serializedProperty.displayName);
 
-                    propertyLabel.style.color = EditorExtension.GLOBAL_COLOR;
                     propertyLabel.style.overflow = Overflow.Hidden;
                     propertyLabel.tooltip = serializedProperty.tooltip;
 
@@ -76,9 +73,6 @@ namespace EditorAttributes.Editor
                 propertyField.style.flexGrow = 1f;
                 propertyField.style.marginRight = 10f;
                 propertyField.RemoveFromClassList(BaseField<Void>.alignedFieldUssClassName);
-
-                if (EditorExtension.GLOBAL_COLOR != EditorExtension.DEFAULT_GLOBAL_COLOR)
-                    ColorUtils.ApplyColor(propertyField, EditorExtension.GLOBAL_COLOR, 100);
 
                 // Hide all property labels, except for the ones inside types with foldout displays (collections, vector 4, serialized objects)
                 propertyField.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
@@ -135,8 +129,9 @@ namespace EditorAttributes.Editor
         {
             await Task.Delay(1);
 
-            var labels = propertyField.Query<Label>(className: PropertyField.labelUssClassName).ToList();
-            labels.AddRange(propertyField.Query<Label>(className: PopupField<Void>.labelUssClassName).ToList());
+            var labels = propertyField.Query<Label>(className: BaseField<Void>.labelUssClassName).ToList();
+            //labels.AddRange(propertyField.Query<Label>(className: BaseField<Void>.labelUssClassName).ToList());
+            //labels.AddRange(propertyField.Query<Label>(className: PopupField<Void>.labelUssClassName).ToList());
 
             foreach (var label in labels)
                 label.style.display = DisplayStyle.None;

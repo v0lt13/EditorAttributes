@@ -1,5 +1,5 @@
 # EditorAttributes
-Some handy editor attributes to easily customize editors without code.
+Some handy editor attributes to easily customize editors without editor scripts.
 
 # Links
 Documentation: https://editorattributesdocs.readthedocs.io
@@ -13,7 +13,7 @@ Support Me: https://buymeacoffee.com/v0lt
 # FAQ
 Q: With what Unity version is the package compatible with?
 
-A: The package is compatible with Unity 6.0 and above. Package versions eariler then 3.0.0 are also compatible with Unity 2022.
+A: The package is only compatible with Unity 6.3 and above.
 
 Q: Does this package serialize Dictionaries, HashSets, 2D Arrays, etc.?
 
@@ -64,6 +64,10 @@ A: While the package is lightweight there is a small impact on editor performanc
 
 - This warning message appears when you try to use EditorAttributes in an ImGUI based custom editor, EditorAttributes only works with UI Toolkit based editors. To fix this follow the instructions in the message, also check if the issue comes from another package you have installed that overrides the base editor using ImGUI.
 
+3. The GUIColor and ColorField attributes are not working.
+
+- These attributes use an UI Tooklit shader to tint elements in the inspector, this shader only supports the Universal Render Pipeline.
+
 # Features
 The asset adds over 50 Attributes that:
 
@@ -89,6 +93,6 @@ The asset adds over 50 Attributes that:
 <img width="1515" height="1059" alt="EditorAttributes05" src="https://github.com/user-attachments/assets/c7db0966-8897-407c-8f97-aaf71304fa09" />
 <img width="1515" height="874" alt="EditorAttributes06" src="https://github.com/user-attachments/assets/7394a34d-ba4b-445c-ac69-35cec82e5adf" />
 <img width="1515" height="1059" alt="EditorAttributes09" src="https://github.com/user-attachments/assets/0bb3f7d1-568e-4225-ae7c-90a15de9eeef" />
-<img width="1515" height="693" alt="EditorAttributes07" src="https://github.com/user-attachments/assets/5634cd74-3e9e-455f-91f0-c1563f9ffa69" />
+<img width="1515" height="693" alt="EditorAttributes07" src="https://github.com/user-attachments/assets/09ca2864-5b2f-44c9-87bb-bfa2f9e79a82" />
 <img width="1368" height="1304" alt="EditorAttributes02" src="https://github.com/user-attachments/assets/6f17a097-f8e7-4de0-be42-cec604813dc1" />
-<img width="1200" height="924" alt="ComplexInspector" src="https://github.com/user-attachments/assets/f20e3018-0d89-472a-8a0b-5b1f15bae130" />
+<img width="1193" height="812" alt="ComplexInspector" src="https://github.com/user-attachments/assets/ce7eb428-6e35-4624-b6b5-036b1070d96a" />

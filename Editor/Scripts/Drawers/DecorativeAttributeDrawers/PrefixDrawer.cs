@@ -23,11 +23,10 @@ namespace EditorAttributes.Editor
                     marginRight = prefixAttribute.Offset,
                     unityTextAlign = TextAnchor.MiddleRight,
                     alignSelf = Align.FlexEnd,
-                    overflow = Overflow.Hidden
+                    overflow = Overflow.Hidden,
+                    color = Color.gray
                 }
             };
-
-            prefixLabel.style.color = CanApplyGlobalColor ? EditorExtension.GLOBAL_COLOR : Color.gray;
 
             propertyField.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
             {

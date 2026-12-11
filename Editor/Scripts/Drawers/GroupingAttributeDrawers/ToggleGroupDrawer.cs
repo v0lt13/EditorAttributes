@@ -67,7 +67,7 @@ namespace EditorAttributes.Editor
             {
                 var toggle = foldout.Q<Toggle>();
 
-                toggle.style.backgroundColor = CanApplyGlobalColor ? EditorExtension.GLOBAL_COLOR / 3f : new Color(0.1f, 0.1f, 0.1f, 0.2f);
+                toggle.style.backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.2f);
 
                 var parentElement = foldout.Q<Label>().parent;
 

@@ -99,15 +99,6 @@ namespace EditorAttributes.Editor
 
                 root.Add(label);
                 root.Add(sliderHolder);
-
-                if (CanApplyGlobalColor)
-                {
-                    root.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
-                    {
-                        minField.Q("unity-text-input").style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-                        maxField.Q("unity-text-input").style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-                    });
-                }
             }
             else
             {
@@ -126,15 +117,6 @@ namespace EditorAttributes.Editor
 
                 root.Add(label);
                 root.Add(sliderHolder);
-            }
-
-            if (CanApplyGlobalColor)
-            {
-                root.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
-                {
-                    minMaxSlider.Q("unity-dragger").style.unityBackgroundImageTintColor = EditorExtension.GLOBAL_COLOR;
-                    minMaxSlider.Q("unity-tracker").style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-                });
             }
 
             return root;

@@ -21,12 +21,6 @@ namespace EditorAttributes.Editor
 
             PropertyField propertyField = CreatePropertyField(property);
 
-            if (CanApplyGlobalColor)
-            {
-                messageBox.style.color = EditorExtension.GLOBAL_COLOR;
-                messageBox.style.backgroundColor = EditorExtension.GLOBAL_COLOR / 2f;
-            }
-
             root.Add(propertyField);
             root.Add(messageBox);
 

@@ -1,3 +1,14 @@
+EditorAttributes v3.1.0 Changelog:
+
+- Minimum required Unity version is now 6.3
+- Color tinting is now done via UI Toolkit shaders
+- ColorField Attribute is available again
+- Bounds and BoundsInt handles are now axis aligned
+- Added more GUIColor options
+- Fixed labels from other attributes appearing in data tables
+- Fixed HideInChildren not working with nested objects when specifying types
+- Fixed AnimatorParamDropdown throwing Null Reference Exception on Animator with AnimatorOverrideController
+
 EditorAttributes v3.0.4 Changelog:
 
 - Fixed DataTable not removing labels from dropdowns

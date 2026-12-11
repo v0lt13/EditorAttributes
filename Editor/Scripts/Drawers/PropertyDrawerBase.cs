@@ -16,8 +16,6 @@ namespace EditorAttributes.Editor
     {
         internal const string GROUPED_PROPERTY_ID = "GroupedProperty";
 
-        protected bool CanApplyGlobalColor => EditorExtension.GLOBAL_COLOR != EditorExtension.DEFAULT_GLOBAL_COLOR;
-
         public override VisualElement CreatePropertyGUI(SerializedProperty property) => CreatePropertyField(property);
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
@@ -443,11 +441,7 @@ namespace EditorAttributes.Editor
             _ => clipboardValue
         };
 
-#if UNITY_6000_4_OR_NEWER
         private protected string CreatePropertySaveKey(SerializedProperty property, string key) => $"{property.serializedObject.targetObject.GetEntityId()}_{property.propertyPath}_{key}";
-#else
-        private protected string CreatePropertySaveKey(SerializedProperty property, string key) => $"{property.serializedObject.targetObject.GetInstanceID()}_{property.propertyPath}_{key}";
-#endif
 
         /// <summary>
         /// Invokes a function on all specified targets
@@ -484,7 +478,7 @@ namespace EditorAttributes.Editor
             visualElement.style.paddingRight = 5f;
             visualElement.style.alignItems = Align.Stretch;
             visualElement.style.flexDirection = FlexDirection.Column;
-            visualElement.style.backgroundColor = EditorExtension.GLOBAL_COLOR != EditorExtension.DEFAULT_GLOBAL_COLOR ? EditorExtension.GLOBAL_COLOR / 2f : boxBackgroundColor;
+            visualElement.style.backgroundColor = boxBackgroundColor;
         }
 
         /// <summary>

@@ -1,13 +1,10 @@
-using UnityEditor;
-using UnityEngine.UIElements;
-
-#if UNITY_6000_3_OR_NEWER
 using System;
+using UnityEditor;
 using UnityEngine;
 using System.Reflection;
+using UnityEngine.UIElements;
 using UnityEditor.UIElements;
 using EditorAttributes.Editor.Utility;
-#endif
 
 namespace EditorAttributes.Editor
 {
@@ -16,7 +13,6 @@ namespace EditorAttributes.Editor
     {
         public override VisualElement CreatePropertyGUI(SerializedProperty property)
         {
-#if UNITY_6000_3_OR_NEWER
             var applyMaterialAttribute = attribute as ApplyMaterialAttribute;
 
             MemberInfo materialMemberInfo = ReflectionUtils.GetValidMemberInfo(applyMaterialAttribute.MaterialMemberName, property);
@@ -38,9 +34,6 @@ namespace EditorAttributes.Editor
             });
 
             return propertyField;
-#else
-            return new HelpBox("ApplyMaterial Attribute requires <b>Unity 6.3</b> or newer", HelpBoxMessageType.Warning);
-#endif
         }
     }
 }

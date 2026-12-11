@@ -35,14 +35,14 @@ namespace EditorAttributes.Editor
                     if (property.propertyType == SerializedPropertyType.Generic && property.type != "SimpleTransform")
                         goto default;
 
-                    if (!EditorHandles.handleProperties.ContainsKey(property.propertyPath))
+                    if (!EditorHandles.HandleProperties.ContainsKey(property.propertyPath))
                     {
-                        EditorHandles.handleProperties.Add(property.propertyPath, (property, drawHandleAttribute));
+                        EditorHandles.HandleProperties.Add(property.propertyPath, (property, drawHandleAttribute));
 
                         if (property.propertyType is SerializedPropertyType.Rect or SerializedPropertyType.RectInt)
-                            EditorHandles.boundsHandleList.Add(property.propertyPath, new BoxBoundsHandle() { axes = PrimitiveBoundsHandle.Axes.X | PrimitiveBoundsHandle.Axes.Y });
+                            EditorHandles.BoundsHandleList.Add(property.propertyPath, new BoxBoundsHandle() { axes = PrimitiveBoundsHandle.Axes.X | PrimitiveBoundsHandle.Axes.Y });
                         else if (property.propertyType is SerializedPropertyType.Bounds or SerializedPropertyType.BoundsInt)
-                            EditorHandles.boundsHandleList.Add(property.propertyPath, new BoxBoundsHandle());
+                            EditorHandles.BoundsHandleList.Add(property.propertyPath, new BoxBoundsHandle());
                     }
 
                     break;
