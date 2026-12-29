@@ -14,7 +14,7 @@ namespace EditorAttributes
     }
 
     /// <summary>
-    /// Attribute that validates a null field in the inspector
+    /// Attribute that validates a null field in the inspector.
     /// </summary>
     public class RequiredAttribute : PropertyAttribute
     {
@@ -26,7 +26,7 @@ namespace EditorAttributes
         public string CustomFixFunctionName { get; private set; }
 
         /// <summary>
-        /// Attribute that validates a null field in the inspector
+        /// Attribute that validates a null field in the inspector.
         /// </summary>
         /// <param name="throwValidationError">Throws an error in the console if validation fails</param>
         /// <param name="buildKiller">Throws an error during build time and cancels it if validation fails (unless build validation is disabled in the project settings)</param>
@@ -39,7 +39,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute that validates a null field in the inspector
+        /// Attribute that validates a null field in the inspector.
         /// </summary>
         /// <param name="customFixFunctionName">The name of the custom function to run by the Fix button</param>
         /// <param name="throwValidationError">Throws an error in the console if validation fails</param>

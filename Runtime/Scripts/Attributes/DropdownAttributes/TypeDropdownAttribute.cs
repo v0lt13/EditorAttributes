@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to make a dropdown of type paths
+    /// Attribute to make a dropdown of type paths.
     /// </summary>
     public class TypeDropdownAttribute : PropertyAttribute
     {
@@ -12,7 +12,7 @@ namespace EditorAttributes
         public Type BaseTypeFilter { get; private set; }
 
         /// <summary>
-        /// Attribute to make a dropdown of type paths
+        /// Attribute to make a dropdown of type paths.
         /// </summary>
         /// <param name="assemblyName">Filter which types are displayed by the assembly name</param>
         /// <param name="baseTypeFilter">Filter which types are displayed by their base type. The base type itself will not be included</param>

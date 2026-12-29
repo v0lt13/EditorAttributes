@@ -15,7 +15,7 @@ namespace EditorAttributes
     }
 
     /// <summary>
-    /// Attribute to rename a field in the inspector
+    /// Attribute to rename a field in the inspector.
     /// </summary>
     public class RenameAttribute : PropertyAttribute, IDynamicStringAttribute
     {
@@ -24,7 +24,7 @@ namespace EditorAttributes
         public StringInputMode StringInputMode { get; private set; }
 
         /// <summary>
-        /// Attribute to rename a field in the inspector
+        /// Attribute to rename a field in the inspector.
         /// </summary>
         /// <param name="name">The new name of the field</param>
         /// <param name="caseType">In what case to rename the field</param>

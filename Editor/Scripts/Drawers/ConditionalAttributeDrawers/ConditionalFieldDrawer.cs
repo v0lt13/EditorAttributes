@@ -1,9 +1,11 @@
+using System;
 using UnityEditor;
 using System.Reflection;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
 using System.Collections.Generic;
 using EditorAttributes.Editor.Utility;
+using Object = UnityEngine.Object;
 
 namespace EditorAttributes.Editor
 {
@@ -19,7 +21,7 @@ namespace EditorAttributes.Editor
 
             UpdateVisualElement(propertyField, () =>
             {
-                bool canActivateProperty = CanActivateProperty(conditionalAttribute, conditionalAttribute.BooleanNames, property, errorBox);
+                bool canActivateProperty = CanActivateProperty(conditionalAttribute, property, errorBox);
 
                 switch (conditionalAttribute.ConditionResult)
                 {
@@ -38,14 +40,14 @@ namespace EditorAttributes.Editor
             return propertyField;
         }
 
-        private bool CanActivateProperty(ConditionalFieldAttribute attribute, string[] conditionNames, SerializedProperty property, HelpBox errorBox)
+        private bool CanActivateProperty(ConditionalFieldAttribute attribute, SerializedProperty property, HelpBox errorBox)
         {
             List<bool> booleanList = new();
+            string[] conditionNames = attribute.ConditionNames;
 
-            foreach (var conditionName in conditionNames)
+            foreach (string conditionName in conditionNames)
             {
                 MemberInfo memberInfo = ReflectionUtils.GetValidMemberInfo(conditionName, property);
-                SerializedProperty serializedProperty = property.serializedObject.FindProperty(conditionName);
 
                 if (memberInfo == null)
                 {
@@ -53,21 +55,36 @@ namespace EditorAttributes.Editor
                     continue;
                 }
 
-                if (ReflectionUtils.GetMemberInfoType(memberInfo) == typeof(bool))
-                {
-                    var propertyValue = (bool)ReflectionUtils.GetMemberInfoValue(memberInfo, property);
+                Type memberInfoType = ReflectionUtils.GetMemberInfoType(memberInfo);
+                object memberInfoValue = ReflectionUtils.GetMemberInfoValue(memberInfo, property);
 
-                    booleanList.Add(propertyValue);
+                if (memberInfoType == typeof(bool))
+                {
+                    booleanList.Add((bool)memberInfoValue);
                 }
-                else if (serializedProperty != null && serializedProperty.propertyType == SerializedPropertyType.Boolean)
+                else if (memberInfoType.IsEnum)
                 {
-                    bool propertyValue = serializedProperty.boolValue;
+                    if (!IsCollectionValid(attribute.EnumValues))
+                    {
+                        errorBox.text = "An enum condition was passed but no enum values to check against were defined";
+                        continue;
+                    }
 
-                    booleanList.Add(propertyValue);
+                    if (attribute.EnumValues.Length != conditionNames.Length)
+                    {
+                        errorBox.text = "The number of the enum values needs to match the number of the given conditions";
+                        continue;
+                    }
+
+                    booleanList.Add((int)memberInfoValue == attribute.EnumValues[Array.IndexOf(conditionNames, conditionName)]);
+                }
+                else if (typeof(Object).IsAssignableFrom(memberInfoType))
+                {
+                    booleanList.Add((Object)memberInfoValue != null);
                 }
                 else
                 {
-                    errorBox.text = $"The provided condition <b>{conditionName}</b> is not a valid boolean";
+                    errorBox.text = $"The provided condition <b>{conditionName}</b> is not a valid boolean, enum or Unity object";
                 }
             }
 

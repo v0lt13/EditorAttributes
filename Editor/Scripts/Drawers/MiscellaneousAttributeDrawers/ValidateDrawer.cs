@@ -27,14 +27,14 @@ namespace EditorAttributes.Editor
 
             UpdateVisualElement(root, () =>
             {
-                helpBox.style.display = GetConditionValue(conditionalProperty, validateAttribute, property, helpBox, errorBox) ? DisplayStyle.Flex : DisplayStyle.None;
+                helpBox.style.display = HasValidationFailed(conditionalProperty, validateAttribute, property, helpBox, errorBox) ? DisplayStyle.Flex : DisplayStyle.None;
                 DisplayErrorBox(root, errorBox);
             });
 
             return root;
         }
 
-        private bool GetConditionValue(MemberInfo memberInfo, ValidateAttribute validateAttribute, SerializedProperty serializedProperty, HelpBox helpBox, HelpBox errorBox)
+        private bool HasValidationFailed(MemberInfo memberInfo, ValidateAttribute validateAttribute, SerializedProperty serializedProperty, HelpBox helpBox, HelpBox errorBox)
         {
             Type memberInfoType = ReflectionUtils.GetMemberInfoType(memberInfo);
 
@@ -53,7 +53,7 @@ namespace EditorAttributes.Editor
                 if (memberInfoValue == null)
                     return false;
 
-                return (bool)memberInfoValue;
+                return EditorAttributesSettings.instance.useLegacyBooleanValidation ? (bool)memberInfoValue : !(bool)memberInfoValue;
             }
             else if (memberInfoType == typeof(ValidationCheck))
             {

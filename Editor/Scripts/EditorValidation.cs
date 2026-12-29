@@ -4,6 +4,7 @@ using UnityEditor;
 using System.Linq;
 using System.Reflection;
 using UnityEditor.Build;
+using System.Collections;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
@@ -17,14 +18,17 @@ using UnityEditor.AddressableAssets.Settings;
 
 namespace EditorAttributes.Editor
 {
-    [InitializeOnLoad]
+    /// <summary>
+    /// The class that handles the validation system used by the <see cref="RequiredAttribute"/> and <see cref="ValidateAttribute"/>.
+    /// </summary>
+#if UNITY_6000_6_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class EditorValidation : IPreprocessBuildWithReport
     {
         private static int BuildKillers;
 
         public int callbackOrder => 0;
-
-        static EditorValidation() { }
 
         public void OnPreprocessBuild(BuildReport report)
         {
@@ -38,7 +42,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Validates every asset and scene in the project
+        /// Validates every asset and scene in the project.
         /// </summary>
         [MenuItem("Tools/EditorValidation/Validate All", priority = 0)]
         public static void ValidateAll()
@@ -48,18 +52,20 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Validates all scenes in the build
+        /// Validates all scenes in the build.
         /// </summary>
         [MenuItem("Tools/EditorValidation/Validate Scenes", priority = 2)]
         public static void ValidateAllScenes()
         {
+            DoLegacyValidationWarning();
+
             int failedValidations = 0;
             int successfulValidations = 0;
 
             string[] sceneGuids = AssetDatabase.FindAssets("t:Scene");
             Scene[] previouslyOpenedScenes = GetAllOpenedScenes();
 
-            foreach (var sceneGuid in sceneGuids)
+            foreach (string sceneGuid in sceneGuids)
             {
                 string scenePath = AssetDatabase.GUIDToAssetPath(sceneGuid);
 
@@ -80,56 +86,37 @@ namespace EditorAttributes.Editor
             Debug.Log($"Scenes Validated: <b>(Failed: {failedValidations}, Succeeded: {successfulValidations}, Total: {failedValidations + successfulValidations})</b>");
         }
 
-        private static bool IsAddressable(string guid)
-        {
-#if HAS_ADDRESSABLES_PACKAGE
-            AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
-
-            if (settings == null)
-                return false;
-
-            foreach (var group in settings.groups)
-            {
-                if (group == null || group.entries.Count == 0)
-                    continue;
-
-                foreach (var entry in group.entries)
-                {
-                    if (entry.guid == guid)
-                        return true;
-                }
-            }
-#endif
-            return false;
-        }
-
         /// <summary>
-        /// Validates all scenes currently open
+        /// Validates all scenes currently open.
         /// </summary>
         [MenuItem("Tools/EditorValidation/Validate Open Scenes", priority = 3)]
         public static void ValidateOpenScenes()
         {
+            DoLegacyValidationWarning();
+
             int failedValidations = 0;
             int successfulValidations = 0;
 
-            foreach (var openedScene in GetAllOpenedScenes())
+            foreach (Scene openedScene in GetAllOpenedScenes())
                 ValidateScene(openedScene, ref failedValidations, ref successfulValidations);
 
             Debug.Log($"Scenes Validated: <b>(Failed: {failedValidations}, Succeeded: {successfulValidations}, Total: {failedValidations + successfulValidations})</b>");
         }
 
         /// <summary>
-        /// Validates all assets in the project
+        /// Validates all assets in the project.
         /// </summary>
         [MenuItem("Tools/EditorValidation/Validate Assets", priority = 1)]
         public static void ValidateAllAssets()
         {
+            DoLegacyValidationWarning();
+
             int failedValidations = 0;
             int successfulValidations = 0;
 
             string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab");
 
-            foreach (var prefabGuid in prefabGuids)
+            foreach (string prefabGuid in prefabGuids)
             {
                 string prefabPath = AssetDatabase.GUIDToAssetPath(prefabGuid);
 
@@ -143,7 +130,7 @@ namespace EditorAttributes.Editor
 
             string[] scriptableObjectGuids = AssetDatabase.FindAssets("t:ScriptableObject");
 
-            foreach (var scriptableObjectGuid in scriptableObjectGuids)
+            foreach (string scriptableObjectGuid in scriptableObjectGuids)
             {
                 string scriptableObjectPath = AssetDatabase.GUIDToAssetPath(scriptableObjectGuid);
 
@@ -159,7 +146,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Validates all fields marked for validation with an attribute
+        /// Validates all fields marked for validation with an attribute.
         /// </summary>
         /// <param name="targetObject">The target object to validate</param>
         /// <param name="failedValidations">The amount of validations that failed</param>
@@ -169,7 +156,7 @@ namespace EditorAttributes.Editor
             Type type = targetObject.GetType();
             FieldInfo[] fields = type.GetFields(ReflectionUtils.BINDING_FLAGS);
 
-            foreach (var field in fields)
+            foreach (FieldInfo field in fields)
             {
                 string validationMessage = $"Validation failed on <b>{type.Name}.{field.Name}</b> in <b>{targetObject.name}</b>: ";
 
@@ -202,53 +189,63 @@ namespace EditorAttributes.Editor
                 {
                     MemberInfo conditionalMember = ReflectionUtils.GetValidMemberInfo(validateAttribute.ConditionName, targetObject);
 
-                    if (EvaluateCondition(conditionalMember, targetObject, out ValidationCheck customCheck))
+                    bool validateElements = !validateAttribute.applyToCollection && ReflectionUtils.IsTypeCollection(field.FieldType);
+                    int validationCount = validateElements ? (field.GetValue(targetObject) as IList)?.Count ?? 0 : 1;
+
+                    for (int i = 0; i < validationCount; i++)
                     {
-                        string customMessage = customCheck == null ? validateAttribute.ValidationMessage : customCheck.ValidationMessage;
-                        bool isBuildKiller = customCheck == null ? validateAttribute.BuildKiller : customCheck.KillBuild;
-                        MessageMode severety = customCheck == null ? validateAttribute.Severety : customCheck.Severety;
+                        var parameterValues = validateElements ? new object[] { i } : Array.Empty<object>();
 
-                        if (isBuildKiller)
+                        if (HasValidationFailed(conditionalMember, targetObject, out ValidationCheck customCheck, parameterValues))
                         {
-                            BuildKillers++;
-                            validationMessage = "<color=#FF0000><b>(Build Killer)</b></color> " + validationMessage;
-                        }
+                            string customMessage = customCheck == null ? validateAttribute.ValidationMessage : customCheck.ValidationMessage;
+                            bool isBuildKiller = customCheck == null ? validateAttribute.BuildKiller : customCheck.KillBuild;
+                            MessageMode severety = customCheck == null ? validateAttribute.Severety : customCheck.Severety;
 
-                        switch (severety)
+                            string message = validateElements ? $"Validation failed on <b>{type.Name}.{field.Name}[{i}]</b> in <b>{targetObject.name}</b>: " : validationMessage;
+
+                            if (isBuildKiller)
+                            {
+                                BuildKillers++;
+                                message = "<color=#FF0000><b>(Build Killer)</b></color> " + message;
+                            }
+
+                            switch (severety)
+                            {
+                                case MessageMode.None:
+                                case MessageMode.Log:
+                                    Debug.Log(message + customMessage, targetObject);
+                                    break;
+
+                                case MessageMode.Warning:
+                                    Debug.LogWarning(message + customMessage, targetObject);
+                                    break;
+
+                                case MessageMode.Error:
+                                    Debug.LogError(message + customMessage, targetObject);
+                                    break;
+                            }
+
+                            failedValidations++;
+                        }
+                        else
                         {
-                            case MessageMode.None:
-                            case MessageMode.Log:
-                                Debug.Log(validationMessage + customMessage, targetObject);
-                                break;
-
-                            case MessageMode.Warning:
-                                Debug.LogWarning(validationMessage + customMessage, targetObject);
-                                break;
-
-                            case MessageMode.Error:
-                                Debug.LogError(validationMessage + customMessage, targetObject);
-                                break;
+                            successfulValidations++;
                         }
-
-                        failedValidations++;
-                    }
-                    else
-                    {
-                        successfulValidations++;
                     }
                 }
             }
         }
 
         /// <summary>
-        /// Checks to see if an asset is inside the Packages folder
+        /// Checks to see if an asset is inside the Packages folder.
         /// </summary>
         /// <param name="assetPath">The path of the asset</param>
         /// <returns>True if the asset is inside the packages folder</returns>
         public static bool IsPackageAsset(string assetPath) => assetPath.StartsWith("Packages/");
 
         /// <summary>
-        /// Returns an array of all the Scenes currently open in the hierarchy
+        /// Returns an array of all the Scenes currently open in the hierarchy.
         /// </summary>
         /// <returns>Array of Scenes in the Hierarchy</returns>
         public static Scene[] GetAllOpenedScenes()
@@ -265,19 +262,19 @@ namespace EditorAttributes.Editor
         {
             GameObject[] rootObjects = scene.GetRootGameObjects();
 
-            foreach (var rootObject in rootObjects)
+            foreach (GameObject rootObject in rootObjects)
             {
                 // Check all children recursively
                 Transform[] childTransforms = rootObject.GetComponentsInChildren<Transform>(true);
 
-                foreach (var childTransform in childTransforms)
+                foreach (Transform childTransform in childTransforms)
                     ValidateComponents(childTransform.gameObject.GetComponents<Component>(), ref failedValidations, ref successfulValidations);
             }
         }
 
         private static void ValidateComponents(Component[] components, ref int failedValidations, ref int successfulValidations)
         {
-            foreach (var component in components)
+            foreach (Component component in components)
             {
                 if (component == null)
                     continue;
@@ -286,42 +283,70 @@ namespace EditorAttributes.Editor
             }
         }
 
-        private static bool EvaluateCondition(MemberInfo memberInfo, object targetObject, out ValidationCheck customValidationCheck)
+        private static bool HasValidationFailed(MemberInfo memberInfo, object targetObject, out ValidationCheck customValidationCheck, params object[] methodParameters)
         {
             Type memberInfoType = ReflectionUtils.GetMemberInfoType(memberInfo);
             string errorMessage = $"Couldn't validate condition, check for any error box messages on <b>{targetObject}</b>";
 
             customValidationCheck = null;
 
-            if (memberInfoType == null)
+            if (memberInfoType != typeof(bool) && memberInfoType != typeof(ValidationCheck))
             {
                 Debug.LogError(errorMessage, (Object)targetObject);
                 return true;
             }
 
-            if (memberInfoType == typeof(bool))
+            if (memberInfo is MethodInfo method && method.GetParameters().Length != methodParameters.Length)
             {
-                object memberInfoValue = ReflectionUtils.GetMemberInfoValue(memberInfo, targetObject);
-
-                if (memberInfoValue == null)
-                    return false;
-
-                return (bool)memberInfoValue;
-            }
-            else if (memberInfoType == typeof(ValidationCheck))
-            {
-                if (ReflectionUtils.GetMemberInfoValue(memberInfo, targetObject) is not ValidationCheck memberInfoValue)
-                    return false;
-
-                customValidationCheck = memberInfoValue;
-                return !memberInfoValue.PassedCheck;
+                Debug.LogError($"Validation method <b>{method.Name}</b> expects {method.GetParameters().Length} parameters but received {methodParameters.Length}.", (Object)targetObject);
+                return true;
             }
 
-            Debug.LogError(errorMessage, (Object)targetObject);
+            object memberInfoValue = ReflectionUtils.GetMemberInfoValue(memberInfo, targetObject, methodParameters);
 
-            return true;
+            if (memberInfoValue is bool conditionValue)
+                return EditorAttributesSettings.instance.useLegacyBooleanValidation ? conditionValue : !conditionValue;
+
+            if (memberInfoValue is ValidationCheck validationCheck)
+            {
+                customValidationCheck = validationCheck;
+                return !validationCheck.PassedCheck;
+            }
+
+            return false;
+        }
+
+        private static bool IsAddressable(string guid)
+        {
+#if HAS_ADDRESSABLES_PACKAGE
+            AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
+
+            if (settings == null)
+                return false;
+
+            foreach (AddressableAssetGroup group in settings.groups)
+            {
+                if (group == null || group.entries.Count == 0)
+                    continue;
+
+                foreach (AddressableAssetEntry entry in group.entries)
+                {
+                    if (entry.guid == guid)
+                        return true;
+                }
+            }
+#endif
+            return false;
         }
 
         private static bool IsNotValid(object fieldValue) => fieldValue == null || fieldValue.Equals(null);
+
+        private static void DoLegacyValidationWarning()
+        {
+            if (EditorAttributesSettings.instance.useLegacyBooleanValidation)
+                Debug.LogWarning("You are currently using the legacy boolean validation evaluation where boolean conditions returning true indicate a validation failure. " +
+                    "You should disable the <i>useLegacyBooleanValidation</i> option in the project settings and migrate all your project validations to be inverted. " +
+                    "This option will be removed in the future and the new validation evaluation will be the default for all projects.");
+        }
     }
 }

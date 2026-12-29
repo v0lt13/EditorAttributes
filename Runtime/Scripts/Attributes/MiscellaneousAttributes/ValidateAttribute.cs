@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// A class to use for more advanced validation checks
+    /// A class to use for more advanced validation checks.
     /// </summary>
     public class ValidationCheck
     {
@@ -14,7 +14,7 @@ namespace EditorAttributes
         public MessageMode Severety { get; private set; }
 
         /// <summary>
-        /// Marks the validation as failed
+        /// Marks the validation as failed.
         /// </summary>
         /// <param name="validationMessage">The message to display in the console</param>
         /// <param name="severety">The severety of the validation</param>
@@ -29,14 +29,14 @@ namespace EditorAttributes
         };
 
         /// <summary>
-        /// Marks the validation as passed
+        /// Marks the validation as passed.
         /// </summary>
         /// <returns>The validation check object</returns>
         public static ValidationCheck Pass() => new() { PassedCheck = true };
     }
 
     /// <summary>
-    /// Attribute to create custom validation
+    /// Attribute to create custom validation.
     /// </summary>
     public class ValidateAttribute : PropertyAttribute
     {
@@ -47,14 +47,14 @@ namespace EditorAttributes
         public MessageMode Severety { get; private set; }
 
         /// <summary>
-        /// Attribute to create custom validation
+        /// Attribute to create custom validation.
         /// </summary>
         /// <param name="conditionName">The name of the condition to evaluate</param>
         /// <param name="applyToCollection">Validate the whole collection instead of individual items</param>
         public ValidateAttribute(string conditionName, bool applyToCollection = true) : base(applyToCollection) => ConditionName = conditionName;
 
         /// <summary>
-        /// Attribute to create custom validation
+        /// Attribute to create custom validation.
         /// </summary>
         /// <param name="validationMessage">The message to display in the console when validation fails</param>
         /// <param name="conditionName">The name of the condition to evaluate</param>

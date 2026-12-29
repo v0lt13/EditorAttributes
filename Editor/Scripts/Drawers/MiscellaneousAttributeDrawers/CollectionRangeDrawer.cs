@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -19,14 +20,41 @@ namespace EditorAttributes.Editor
 
             ClampCollectionSize(property, collectionRangeAttribute);
 
-            propertyField.RegisterValueChangeCallback((callback) => ClampCollectionSize(property, collectionRangeAttribute));
+            propertyField.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
+            {
+                var listView = propertyField.Q<ListView>();
+
+                if (listView == null)
+                    return;
+
+                var sizeField = listView.Q<TextField>(className: BaseListView.arraySizeFieldUssClassName);
+                sizeField?.SetEnabled(false);
+
+                UpdateButtons();
+
+                propertyField.TrackPropertyValue(property.FindPropertyRelative("Array.size"), (sizeProperty) => UpdateButtons());
+                listView.selectionChanged += (selection) => UpdateButtons();
+
+                void UpdateButtons()
+                {
+                    int selectedItemCount = Mathf.Max(1, listView.selectedIndices.Count());
+
+                    listView.allowAdd = property.arraySize < collectionRangeAttribute.MaxRange;
+                    listView.allowRemove = property.arraySize - selectedItemCount >= collectionRangeAttribute.MinRange;
+                }
+            });
 
             return propertyField;
         }
 
         private void ClampCollectionSize(SerializedProperty property, CollectionRangeAttribute collectionRangeAttribute)
         {
-            property.arraySize = Mathf.Clamp(property.arraySize, collectionRangeAttribute.MinRange, collectionRangeAttribute.MaxRange);
+            int clampedSize = Mathf.Clamp(property.arraySize, collectionRangeAttribute.MinRange, collectionRangeAttribute.MaxRange);
+
+            if (property.arraySize == clampedSize)
+                return;
+
+            property.arraySize = clampedSize;
             property.serializedObject.ApplyModifiedProperties();
         }
     }

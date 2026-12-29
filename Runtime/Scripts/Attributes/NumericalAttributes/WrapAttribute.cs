@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to wrap over a numeric value after it surpases it's limits
+    /// Attribute to wrap over a numeric value after it surpases it's limits.
     /// </summary>
     public class WrapAttribute : PropertyAttribute, IMinMaxAxisValueAttribute
     {
@@ -20,14 +20,14 @@ namespace EditorAttributes
         public float MaxValueW { get; private set; }
 
         /// <summary>
-        /// Attribute to wrap over a numeric value after it surpases it's limits
+        /// Attribute to wrap over a numeric value after it surpases it's limits.
         /// </summary>
         /// <param name="minValue">The min value before it wraps arround</param>
         /// <param name="maxValue">The max value before it wraps arround</param>
         public WrapAttribute(float minValue, float maxValue) : this(minValue, maxValue, minValue, maxValue) { }
 
         /// <summary>
-        /// Attribute to wrap over a numeric value after it surpases it's limits
+        /// Attribute to wrap over a numeric value after it surpases it's limits.
         /// </summary>
         /// <param name="minValueX">The min value on X before it wraps arround</param>
         /// <param name="maxValueX">The max value on X before it wraps arround</param>
@@ -36,7 +36,7 @@ namespace EditorAttributes
         public WrapAttribute(float minValueX, float maxValueX, float minValueY, float maxValueY) : this(minValueX, maxValueX, minValueY, maxValueY, minValueX, maxValueX) { }
 
         /// <summary>
-        /// Attribute to wrap over a numeric value after it surpases it's limits
+        /// Attribute to wrap over a numeric value after it surpases it's limits.
         /// </summary>
         /// <param name="minValueX">The min value on X before it wraps arround</param>
         /// <param name="maxValueX">The max value on X before it wraps arround</param>
@@ -47,7 +47,7 @@ namespace EditorAttributes
         public WrapAttribute(float minValueX, float maxValueX, float minValueY, float maxValueY, float minValueZ, float maxValueZ) : this(minValueX, maxValueX, minValueY, maxValueY, minValueZ, maxValueZ, minValueX, maxValueX) { }
 
         /// <summary>
-        /// Attribute to wrap over a numeric value after it surpases it's limits
+        /// Attribute to wrap over a numeric value after it surpases it's limits.
         /// </summary>
         /// <param name="minValueX">The min value on X before it wraps arround</param>
         /// <param name="maxValueX">The max value on X before it wraps arround</param>

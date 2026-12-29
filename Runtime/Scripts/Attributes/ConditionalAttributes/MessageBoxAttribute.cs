@@ -11,7 +11,7 @@ namespace EditorAttributes
     }
 
     /// <summary>
-    /// Attribute to display a message box depending on a condition
+    /// Attribute to display a message box depending on a condition.
     /// </summary>
     public class MessageBoxAttribute : PropertyAttribute, IConditionalAttribute, IDynamicStringAttribute
     {
@@ -24,7 +24,7 @@ namespace EditorAttributes
         public StringInputMode StringInputMode { get; private set; }
 
         /// <summary>
-        /// Attribute to display a message box depending on a condition
+        /// Attribute to display a message box depending on a condition.
         /// </summary>
         /// <param name="message">The message to display</param>
         /// <param name="conditionName">The condition to evaluate</param>
@@ -41,7 +41,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute to display a message box depending on a condition
+        /// Attribute to display a message box depending on a condition.
         /// </summary>
         /// <param name="message">The message to display</param>
         /// <param name="conditionName">The condition to evaluate</param>

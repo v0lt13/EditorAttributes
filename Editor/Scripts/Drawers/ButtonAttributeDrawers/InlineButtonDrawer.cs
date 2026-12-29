@@ -29,7 +29,7 @@ namespace EditorAttributes.Editor
                 MemberInfo propertyInfo = ReflectionUtils.GetValidMemberInfo(property.name, property);
                 var inlineButtonAttributes = propertyInfo.GetCustomAttributes(typeof(InlineButtonAttribute), true) as InlineButtonAttribute[];
 
-                foreach (var inlineButtonAttribute in inlineButtonAttributes)
+                foreach (InlineButtonAttribute inlineButtonAttribute in inlineButtonAttributes)
                     root.Add(CreateInlineButton(inlineButtonAttribute, property));
             });
 
@@ -74,7 +74,7 @@ namespace EditorAttributes.Editor
         {
             if (element.parent.name == parentName)
             {
-                foreach (var child in element.Children().ToList())
+                foreach (VisualElement child in element.Children().ToList())
                     element.parent.Add(child);
 
                 element.RemoveFromHierarchy();

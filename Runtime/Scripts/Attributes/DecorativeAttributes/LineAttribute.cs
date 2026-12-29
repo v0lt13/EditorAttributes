@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to draw a line in the inspector
+    /// Attribute to draw a line in the inspector.
     /// </summary>
     public class LineAttribute : PropertyAttribute, IColorAttribute
     {
@@ -20,7 +20,7 @@ namespace EditorAttributes
         public GUIColor Color { get; private set; }
 
         /// <summary>
-        /// Attribute to draw a line in the inspector
+        /// Attribute to draw a line in the inspector.
         /// </summary>
         /// <param name="color">The color of the line</param>
         /// <param name="alpha">Alpha amount</param>
@@ -33,7 +33,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute to draw a line in the inspector
+        /// Attribute to draw a line in the inspector.
         /// </summary>
         /// <param name="red">Red amount</param>
         /// <param name="green">Green amount</param>
@@ -49,7 +49,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute to draw a line in the inspector
+        /// Attribute to draw a line in the inspector.
         /// </summary>
         /// <param name="hexColor">The color in hexadecimal</param>
         /// <param name="alpha">Alpha amount</param>

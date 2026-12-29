@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -12,18 +11,19 @@ using Object = UnityEngine.Object;
 
 namespace EditorAttributes.Editor
 {
+    /// <summary>
+    /// The class that expands the base editor functionality, redrawing the editor with UIElements and makes attributes like <see cref="ButtonAttribute"/>, <see cref="GUIColorAttribute"/> and <see cref="ShowInInspectorAttribute"/> work.
+    /// </summary>
 #if !DISABLE_EDITOR_EXTENTION
     [CanEditMultipleObjects, CustomEditor(typeof(Object), true)]
+#endif
+#if UNITY_6000_6_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
     public class EditorExtension : UnityEditor.Editor
     {
         public static readonly Color DEFAULT_GLOBAL_COLOR = Color.gray8;
         public static Color GlobalColor = DEFAULT_GLOBAL_COLOR;
-
-        private string buttonParamsDataFilePath;
-
-        private Dictionary<MethodInfo, bool> buttonFoldouts = new();
-        private Dictionary<MethodInfo, object[]> buttonParameterValues = new();
 
         private MethodInfo[] functions;
 
@@ -34,7 +34,7 @@ namespace EditorAttributes.Editor
 
             for (Type type = target.GetType(); type != null; type = type.BaseType)
             {
-                foreach (var method in type.GetMethods(ReflectionUtils.BINDING_FLAGS & ~BindingFlags.FlattenHierarchy))
+                foreach (MethodInfo method in type.GetMethods(ReflectionUtils.BINDING_FLAGS & ~BindingFlags.FlattenHierarchy))
                 {
                     if (method.GetCustomAttribute<ButtonAttribute>() == null)
                         continue;
@@ -47,24 +47,10 @@ namespace EditorAttributes.Editor
             }
 
             functions = functionList.ToArray();
-
-            ButtonDrawer.LoadParamsData(functions, target, ref buttonFoldouts, ref buttonParameterValues);
-
-            try
-            {
-                buttonParamsDataFilePath = Path.Combine(ButtonDrawer.PARAMS_DATA_LOCATION, ButtonDrawer.GetFileName(target));
-            }
-            catch (ArgumentException)
-            {
-                return;
-            }
         }
 
         protected virtual void OnDisable()
         {
-            if (target == null)
-                ButtonDrawer.DeleteParamsData(buttonParamsDataFilePath);
-
             EditorHandles.HandleProperties.Clear();
             EditorHandles.BoundsHandleList.Clear();
         }
@@ -154,16 +140,16 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Draws all the members marked with the ShowInInspector attribute
+        /// Draws all the members marked with the ShowInInspector attribute.
         /// </summary>
         /// <returns>A visual element containing all non serialized member fields</returns>
         protected VisualElement DrawNonSerializedMembers()
         {
             VisualElement root = new();
 
-            var nonSerializedFields = target.GetType().GetFields(ReflectionUtils.BINDING_FLAGS).Where((field) => field.GetCustomAttribute<ShowInInspectorAttribute>() != null);
+            IEnumerable<FieldInfo> nonSerializedFields = target.GetType().GetFields(ReflectionUtils.BINDING_FLAGS).Where((field) => field.GetCustomAttribute<ShowInInspectorAttribute>() != null);
 
-            foreach (var nonSerializedField in nonSerializedFields)
+            foreach (FieldInfo nonSerializedField in nonSerializedFields)
             {
                 if (HasRestrictedAttributes(nonSerializedField, out string errorMessage))
                 {
@@ -176,9 +162,9 @@ namespace EditorAttributes.Editor
                 root.Add(field);
             }
 
-            var nonSerializedProperties = target.GetType().GetProperties(ReflectionUtils.BINDING_FLAGS).Where((field) => field.GetCustomAttribute<ShowInInspectorAttribute>() != null);
+            IEnumerable<PropertyInfo> nonSerializedProperties = target.GetType().GetProperties(ReflectionUtils.BINDING_FLAGS).Where((field) => field.GetCustomAttribute<ShowInInspectorAttribute>() != null);
 
-            foreach (var nonSerializedProperty in nonSerializedProperties)
+            foreach (PropertyInfo nonSerializedProperty in nonSerializedProperties)
             {
                 if (HasRestrictedAttributes(nonSerializedProperty, out string errorMessage))
                 {
@@ -191,9 +177,9 @@ namespace EditorAttributes.Editor
                 root.Add(field);
             }
 
-            var nonSerializedMethods = target.GetType().GetMethods(ReflectionUtils.BINDING_FLAGS).Where((field) => field.GetCustomAttribute<ShowInInspectorAttribute>() != null);
+            IEnumerable<MethodInfo> nonSerializedMethods = target.GetType().GetMethods(ReflectionUtils.BINDING_FLAGS).Where((field) => field.GetCustomAttribute<ShowInInspectorAttribute>() != null);
 
-            foreach (var nonSerializedMethod in nonSerializedMethods)
+            foreach (MethodInfo nonSerializedMethod in nonSerializedMethods)
             {
                 if (HasRestrictedAttributes(nonSerializedMethod, out string errorMessage))
                 {
@@ -243,7 +229,7 @@ namespace EditorAttributes.Editor
                 field.SetEnabled(false);
             }
 
-            PropertyDrawerBase.BindFieldToMember(memberType, field, memberInfo, target);
+            PropertyDrawerBase.BindFieldToMember(field, memberInfo, target);
 
             foreach (var spaceAttribute in memberInfo.GetCustomAttributes<SpaceAttribute>())
             {
@@ -305,7 +291,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Draws all the buttons from functions using the Button Attribute
+        /// Draws all the buttons from functions using the Button Attribute.
         /// </summary>
         /// <returns>A visual element containing all drawn buttons</returns>
         protected VisualElement DrawButtons()
@@ -315,13 +301,13 @@ namespace EditorAttributes.Editor
 
             IColorAttribute prevColor = null;
 
-            foreach (var function in functions)
+            foreach (MethodInfo function in functions)
             {
                 var buttonAttribute = function.GetCustomAttribute<ButtonAttribute>();
                 var colorAttribute = function.GetCustomAttribute<GUIColorAttribute>();
                 var colorFieldAttribute = function.GetCustomAttribute<ColorFieldAttribute>();
 
-                VisualElement button = ButtonDrawer.DrawButton(function, buttonAttribute, buttonFoldouts, buttonParameterValues, targets);
+                VisualElement button = ButtonDrawer.DrawButton(function, buttonAttribute, targets);
                 MemberInfo conditionalProperty = ReflectionUtils.GetValidMemberInfo(buttonAttribute.ConditionName, target);
 
                 if (colorFieldAttribute != null)
@@ -337,8 +323,6 @@ namespace EditorAttributes.Editor
                 {
                     GUIColorDrawer.ColorField(button, prevColor);
                 }
-
-                button.RegisterCallback<FocusOutEvent>((callback) => ButtonDrawer.SaveParamsData(functions, target, buttonFoldouts, buttonParameterValues));
 
                 if (conditionalProperty != null)
                 {

@@ -5,10 +5,13 @@ using UnityEngine.UIElements;
 
 namespace EditorAttributes.Editor.Utility
 {
+    /// <summary>
+    /// An utility class containing usefull functions related to editor coloring.
+    /// </summary>
     public static class ColorUtils
     {
         /// <summary>
-        /// Applies a color to a visual element via the color attribute
+        /// Applies a color to a visual element via the color attribute.
         /// </summary>
         /// <param name="visualElement">The visual element to color</param>
         /// <param name="color">The color attribute</param>
@@ -23,7 +26,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Applies a color to a visual element
+        /// Applies a color to a visual element.
         /// </summary>
         /// <param name="visualElement">The visual element to color</param>
         /// <param name="color">The color to apply</param>
@@ -55,7 +58,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Gets the color from a serialzied property with a color attribute
+        /// Gets the color from a serialzied property with a color attribute.
         /// </summary>
         /// <param name="property">The property to get the color from</param>
         /// <returns>The color from the attribute, null if the attribute is not found</returns>
@@ -71,7 +74,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Gets the color value from a color attribute
+        /// Gets the color value from a color attribute.
         /// </summary>
         /// <param name="attribute">The color attribute</param>
         /// <param name="errorBox">The error box to display any errors to</param>
@@ -79,7 +82,7 @@ namespace EditorAttributes.Editor.Utility
         public static Color GetColorFromAttribute(IColorAttribute attribute, HelpBox errorBox) => GetColorFromAttribute(attribute, 1f, errorBox);
 
         /// <summary>
-        /// Gets the color value from a color attribute with custom alpha
+        /// Gets the color value from a color attribute with custom alpha.
         /// </summary>
         /// <param name="attribute">The color attribute</param>
         /// <param name="alpha">Custom transparency value</param>
@@ -101,14 +104,14 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Converts the color attribute values from the color attribute to a color
+        /// Converts the color attribute values from the color attribute to a color.
         /// </summary>
         /// <param name="colorAttribute">The color attribute</param>
         /// <returns>The color value</returns>
         public static Color ColorAttributeToColor(IColorAttribute colorAttribute) => ColorAttributeToColor(colorAttribute, 1f);
 
         /// <summary>
-        /// Converts the color attribute values from the color attribute to a color
+        /// Converts the color attribute values from the color attribute to a color.
         /// </summary>
         /// <param name="colorAttribute">The color attribute</param>
         /// <param name="alpha">Custom transparency value</param>
@@ -122,14 +125,14 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Converts the GUIColor value to a color
+        /// Converts the GUIColor value to a color.
         /// </summary>
         /// <param name="color">The GUIColor</param>
         /// <returns>The color value</returns>
         public static Color GUIColorToColor(GUIColor color) => GUIColorToColor(color, 1f);
 
         /// <summary>
-        /// Converts the GUIColor value to a color
+        /// Converts the GUIColor value to a color.
         /// </summary>
         /// <param name="color">The GUIColor</param>
         /// <param name="alpha">Custom transparency value</param>

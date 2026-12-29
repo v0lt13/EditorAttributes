@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to limit the size of a collection between a range
+    /// Attribute to limit the size of a collection between a range.
     /// </summary>
     public class CollectionRangeAttribute : PropertyAttribute
     {
@@ -11,7 +11,7 @@ namespace EditorAttributes
         public int MaxRange { get; private set; }
 
         /// <summary>
-        /// Attribute to limit the size of a collection between a range
+        /// Attribute to limit the size of a collection between a range.
         /// </summary>
         /// <param name="minRange">Minimum size of the collection</param>
         /// <param name="maxRange">Maximum size of the collection</param>

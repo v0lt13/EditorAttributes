@@ -26,7 +26,7 @@ namespace EditorAttributes.Editor
 
             VisualElement sliderHolder = new() { style = { flexDirection = FlexDirection.Row, flexGrow = 1f } };
 
-            Label label = new(property.displayName)
+            Label label = new(preferredLabel)
             {
                 tooltip = property.tooltip,
                 style = {

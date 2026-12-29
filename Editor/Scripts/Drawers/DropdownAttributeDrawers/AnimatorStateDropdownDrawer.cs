@@ -1,7 +1,7 @@
-using System.Collections.Generic;
+using UnityEngine;
 using UnityEditor;
 using UnityEditor.Animations;
-using UnityEngine;
+using System.Collections.Generic;
 
 namespace EditorAttributes.Editor
 {
@@ -13,12 +13,11 @@ namespace EditorAttributes.Editor
         protected override List<string> GetChoices(AnimatorController controller)
         {
             List<string> choices = new();
+            AnimatorControllerLayer[] layers = controller.layers;
 
-            var layers = controller.layers;
-
-            foreach (var layer in layers)
+            foreach (AnimatorControllerLayer layer in layers)
             {
-                var stateMachine = layer.syncedLayerIndex >= 0 ? layers[layer.syncedLayerIndex].stateMachine : layer.stateMachine;
+                AnimatorStateMachine stateMachine = layer.syncedLayerIndex >= 0 ? layers[layer.syncedLayerIndex].stateMachine : layer.stateMachine;
                 CollectStateNames(stateMachine, layer.name);
             }
 
@@ -26,20 +25,16 @@ namespace EditorAttributes.Editor
 
             void CollectStateNames(AnimatorStateMachine stateMachine, string path)
             {
-                foreach (var childState in stateMachine.states)
+                foreach (ChildAnimatorState childState in stateMachine.states)
                 {
-                    var statePath = $"{path}.{childState.state.name}";
+                    string statePath = $"{path}.{childState.state.name}";
 
-                    if (_animatorHashToName.TryAdd(Animator.StringToHash(statePath), statePath))
-                    {
+                    if (animatorHashToName.TryAdd(Animator.StringToHash(statePath), statePath))
                         choices.Add(statePath);
-                    }
                 }
 
-                foreach (var childMachine in stateMachine.stateMachines)
-                {
+                foreach (ChildAnimatorStateMachine childMachine in stateMachine.stateMachines)
                     CollectStateNames(childMachine.stateMachine, $"{path}.{childMachine.stateMachine.name}");
-                }
             }
         }
     }

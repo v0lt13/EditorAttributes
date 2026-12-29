@@ -1,19 +1,26 @@
 using System;
+using UnityEngine;
 using UnityEditor;
 using System.Linq;
 using System.Text;
 using System.Reflection;
 using System.Collections;
-using Object = UnityEngine.Object;
+using System.Collections.Generic;
 
 namespace EditorAttributes.Editor.Utility
 {
+    /// <summary>
+    /// An utility class containing usefull functions related to reflection.
+    /// </summary>
     public static class ReflectionUtils
     {
+        /// <summary>
+        /// A preset of binding flags used by the package.
+        /// </summary>
         public const BindingFlags BINDING_FLAGS = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.FlattenHierarchy;
 
         /// <summary>
-        /// Finds a field inside a serialized object
+        /// Finds a field inside a serialized object.
         /// </summary>
         /// <param name="fieldName">The name of the field to search</param>
         /// <param name="property">The serialized property</param>
@@ -32,7 +39,7 @@ namespace EditorAttributes.Editor.Utility
         internal static FieldInfo FindField(string fieldName, object targetObject) => FindMember(fieldName, targetObject?.GetType(), BINDING_FLAGS, MemberTypes.Field) as FieldInfo;
 
         /// <summary>
-        /// Finds a property inside a serialized object
+        /// Finds a property inside a serialized object.
         /// </summary>
         /// <param name="propertyName">The name of the property to search</param>
         /// <param name="property">The serialized property</param>
@@ -51,7 +58,7 @@ namespace EditorAttributes.Editor.Utility
         internal static PropertyInfo FindProperty(string propertyName, object targetObject) => FindMember(propertyName, targetObject?.GetType(), BINDING_FLAGS, MemberTypes.Property) as PropertyInfo;
 
         /// <summary>
-        /// Finds a funciton inside a serialized object
+        /// Finds a funciton inside a serialized object.
         /// </summary>
         /// <param name="functionName">The name of the function to search</param>
         /// <param name="property">The serialized property</param>
@@ -74,7 +81,7 @@ namespace EditorAttributes.Editor.Utility
                 {
                     MethodInfo[] functions = serializedObjectType.GetMethods();
 
-                    foreach (var function in functions)
+                    foreach (MethodInfo function in functions)
                     {
                         if (function.Name == functionName)
                             methodInfo = function;
@@ -99,7 +106,7 @@ namespace EditorAttributes.Editor.Utility
             {
                 MethodInfo[] functions = targetObject?.GetType().GetMethods();
 
-                foreach (var function in functions)
+                foreach (MethodInfo function in functions)
                 {
                     if (function.Name == functionName)
                         return function;
@@ -110,7 +117,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Finds a member from the target and it's inherited types
+        /// Finds a member from the target and it's inherited types.
         /// </summary>
         /// <param name="memberName">The name of the member to look for</param>
         /// <param name="targetType">The type to get the member from</param>
@@ -148,7 +155,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Gets the info of a const or static member from the type specified in the path
+        /// Gets the info of a const or static member from the type specified in the path.
         /// </summary>
         /// <param name="memberPath">The path on which to locate the member</param>
         /// <param name="memberTypes">The type of the member to look for. Only Field, Property and Method types are supported</param>
@@ -165,7 +172,7 @@ namespace EditorAttributes.Editor.Utility
 
             var matchingTypes = TypeCache.GetTypesDerivedFrom<object>().Where((type) => type.Name == typeName && type.Namespace == typeNamespace);
 
-            foreach (var type in matchingTypes)
+            foreach (Type type in matchingTypes)
             {
                 memberInfo = FindMember(actualFieldName, type, BINDING_FLAGS ^ BindingFlags.Instance, memberTypes);
 
@@ -200,7 +207,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Tries to get a field from the target type
+        /// Tries to get a field from the target type.
         /// </summary>
         /// <param name="name">The name of the field to search for</param>
         /// <param name="targetType">The type to get the field from</param>
@@ -215,7 +222,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Tries to get a property from the target type
+        /// Tries to get a property from the target type.
         /// </summary>
         /// <param name="name">The name of the property to search for</param>
         /// <param name="targetType">The type to get the property from</param>
@@ -230,7 +237,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Tries to get a function from the target type
+        /// Tries to get a function from the target type.
         /// </summary>
         /// <param name="name">The name of the function to search for</param>
         /// <param name="targetType">The type to get the function from</param>
@@ -245,14 +252,14 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Checks to see if a type is a list or array
+        /// Checks to see if a type is a list or array.
         /// </summary>
         /// <param name="type">The type to check</param>
         /// <returns>True if the type is a list or array</returns>
         public static bool IsTypeCollection(Type type) => type.IsArray || type.GetInterfaces().Contains(typeof(IList));
 
         /// <summary>
-        /// Checks to see if a member has one of the specified attributes
+        /// Checks to see if a member has one of the specified attributes.
         /// </summary>
         /// <param name="memberInfo">The member to check</param>
         /// <param name="attributeTypes">The attribute types</param>
@@ -262,7 +269,7 @@ namespace EditorAttributes.Editor.Utility
             if (memberInfo == null)
                 return false;
 
-            foreach (var attribute in attributeTypes)
+            foreach (Type attribute in attributeTypes)
             {
                 if (memberInfo.GetCustomAttribute(attribute) != null)
                     return true;
@@ -272,7 +279,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Finds a member inside a serialzied object
+        /// Finds a member inside a serialzied object.
         /// </summary>
         /// <param name="memberName">The name of the member to look for</param>
         /// <param name="serializedProperty">The serialized property</param>
@@ -302,7 +309,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Gets the type of a nested serialized object
+        /// Gets the type of a nested serialized object.
         /// </summary>
         /// <param name="property">The serialized property</param>
         /// <param name="nestedObject">Outputs the serialized nested object</param>
@@ -320,7 +327,7 @@ namespace EditorAttributes.Editor.Utility
                 string path = property.propertyPath[..cutPathIndex].Replace(".Array.data[", "[");
                 string[] elements = path.Split('.');
 
-                foreach (var element in elements)
+                foreach (string element in elements)
                 {
                     if (element.Contains("["))
                     {
@@ -381,7 +388,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Gets the type of a member
+        /// Gets the type of a member.
         /// </summary>
         /// <param name="memberInfo">The member to get the type from</param>
         /// <returns>The type of the member</returns>
@@ -404,7 +411,7 @@ namespace EditorAttributes.Editor.Utility
         }
 
         /// <summary>
-        /// Gets the value of a member
+        /// Gets the value of a member.
         /// </summary>
         /// <param name="memberInfo">The member to get the value from</param>
         /// <param name="property">The serialized property</param>
@@ -412,76 +419,53 @@ namespace EditorAttributes.Editor.Utility
         /// <returns>The value of the member</returns>
         public static object GetMemberInfoValue(MemberInfo memberInfo, SerializedProperty property, params object[] methodParameters)
         {
-            Object targetObject = property.serializedObject.targetObject;
-
-            if (targetObject == null)
+            if (memberInfo == null || property.serializedObject.targetObject == null)
                 return null;
 
-            try
-            {
-                if (memberInfo is FieldInfo fieldInfo)
-                {
-                    return fieldInfo.GetValue(targetObject);
-                }
-                else if (memberInfo is PropertyInfo propertyInfo)
-                {
-                    return propertyInfo.GetValue(targetObject);
-                }
-                else if (memberInfo is MethodInfo methodInfo)
-                {
-                    return methodInfo.Invoke(targetObject, methodParameters);
-                }
-            }
-            catch (Exception exception)
-            {
-                if (exception is ArgumentException or TargetException or TargetInvocationException) // If these expections are thrown it means that the member we try to get the value from is inside a different target
-                {
-                    GetNestedObjectType(property, out object serializedObjectTarget);
+            object targetObject = property.serializedObject.targetObject;
 
-                    if (serializedObjectTarget != null)
-                    {
-                        if (memberInfo is FieldInfo fieldInfo)
-                        {
-                            return fieldInfo.GetValue(serializedObjectTarget);
-                        }
-                        else if (memberInfo is PropertyInfo propertyInfo)
-                        {
-                            return propertyInfo.GetValue(serializedObjectTarget);
-                        }
-                        else if (memberInfo is MethodInfo methodInfo)
-                        {
-                            return methodInfo.Invoke(serializedObjectTarget, methodParameters);
-                        }
-                    }
-                }
-                else
-                {
-                    throw;
-                }
-            }
+            if (GetNestedObjectType(property, out object nestedObject) != null && memberInfo.DeclaringType.IsInstanceOfType(nestedObject))
+                targetObject = nestedObject;
 
-            return null;
+            return GetMemberInfoValue(memberInfo, targetObject, methodParameters);
         }
 
-        internal static object GetMemberInfoValue(MemberInfo memberInfo, object targetObject)
+        internal static object GetMemberInfoValue(MemberInfo memberInfo, object targetObject, params object[] methodParameters)
         {
             if (targetObject == null)
                 return null;
 
-            if (memberInfo is FieldInfo fieldInfo)
+            return memberInfo switch
             {
-                return fieldInfo.GetValue(targetObject);
-            }
-            else if (memberInfo is PropertyInfo propertyInfo)
-            {
-                return propertyInfo.GetValue(targetObject);
-            }
-            else if (memberInfo is MethodInfo methodInfo)
-            {
-                return methodInfo.Invoke(targetObject, null);
-            }
+                FieldInfo fieldInfo => fieldInfo.GetValue(targetObject),
+                PropertyInfo propertyInfo => propertyInfo.GetValue(targetObject),
+                MethodInfo methodInfo => methodInfo.Invoke(targetObject, methodParameters),
+                _ => null
+            };
+        }
 
-            return null;
+        /// <summary>
+        /// Gets all visible serializable instance fields of a type, including inherited fields.
+        /// </summary>
+        /// <param name="type">The type to retrieve the fields from</param>
+        /// <returns>The serializable fields of the specified type</returns>
+        public static IEnumerable<FieldInfo> GetSerializableFields(Type type)
+        {
+            while (type != null)
+            {
+                FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+
+                foreach (FieldInfo field in fields)
+                {
+                    if (field.IsInitOnly || field.IsNotSerialized || field.IsDefined(typeof(HideInInspector), false))
+                        continue;
+
+                    if (field.IsPublic || field.IsDefined(typeof(SerializeField), false))
+                        yield return field;
+                }
+
+                type = type.BaseType;
+            }
         }
     }
 }

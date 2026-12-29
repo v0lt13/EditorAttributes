@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to draw an image in the inspector
+    /// Attribute to draw an image in the inspector.
     /// </summary>
     public class ImageAttribute : PropertyAttribute, IDynamicStringAttribute
     {
@@ -13,7 +13,7 @@ namespace EditorAttributes
         public StringInputMode StringInputMode { get; private set; }
 
         /// <summary>
-        /// Attribute to draw an image in the inspector
+        /// Attribute to draw an image in the inspector.
         /// </summary>
         /// <param name="imagePath">The path of the image asset</param>
         /// <param name="imageWidth">The width of the image in pixels</param>

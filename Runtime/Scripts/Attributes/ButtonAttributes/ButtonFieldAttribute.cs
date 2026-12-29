@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to add a button in the inspector in place of a field
+    /// Attribute to add a button in the inspector in place of a field.
     /// </summary>
     public class ButtonFieldAttribute : PropertyAttribute, IRepetableButton
     {
@@ -18,7 +18,7 @@ namespace EditorAttributes
         public bool MakeDirty { get; private set; }
 
         /// <summary>
-        /// Attribute to add a button in the inspector in place of a field
+        /// Attribute to add a button in the inspector in place of a field.
         /// </summary>
         /// <param name="functionName">The name of the function to call</param>
         /// <param name="buttonLabel">The label displayed on the button</param>
@@ -33,7 +33,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute to add a button next to a property
+        /// Attribute to add a button in the inspector in place of a field.
         /// </summary>
         /// <param name="functionName">The name of the function the button activates</param>
         /// <param name="isRepetable">Makes the button repeat logic on hold</param>

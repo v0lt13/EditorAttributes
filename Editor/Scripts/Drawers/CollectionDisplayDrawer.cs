@@ -11,23 +11,31 @@ using EditorAttributes.Editor.Utility;
 
 namespace EditorAttributes.Editor
 {
+    /// <summary>
+    /// The base class all property drawers that display collection values.
+    /// </summary>
     public abstract class CollectionDisplayDrawer : PropertyDrawerBase
     {
+        /// <summary>
+        /// A predefined list representing a null collection.
+        /// </summary>
         protected readonly List<string> nullList = new() { "NULL" };
 
         /// <summary>
-        /// Creates a dropdown field with all the basic setup for displaying collections
+        /// Creates a dropdown field with all the basic setup for displaying collections.
         /// </summary>
         /// <param name="choices">The choices for the dropdown</param>
         /// <param name="property">The serialized property this dropdown attaches to</param>
         /// <returns>The dropdown field created</returns>
         protected virtual DropdownField CreateDropdownField(List<string> choices, SerializedProperty property)
         {
-            DropdownField dropdownField = IsCollectionValid(choices) ? new(property.displayName, choices, SetDropdownDefaultValue(choices, property)) : new(property.displayName, nullList, 0);
+            DropdownField dropdownField = IsCollectionValid(choices) ? new(preferredLabel, choices, SetDropdownDefaultValue(choices, property)) : new(preferredLabel, nullList, 0);
 
             dropdownField.tooltip = property.tooltip;
             dropdownField.showMixedValue = property.hasMultipleDifferentValues;
-            dropdownField.AddToClassList(BaseField<Void>.alignedFieldUssClassName);
+
+            if (!string.IsNullOrEmpty(preferredLabel))
+                dropdownField.AddToClassList(DropdownField.alignedFieldUssClassName);
 
             AddPropertyContextMenu(dropdownField, property);
 
@@ -41,7 +49,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Gets the initial value for when the dropdown is created in the inspector
+        /// Gets the initial value for when the dropdown is created in the inspector.
         /// </summary>
         /// <param name="collectionValues">The collection linked to the dropdown</param>
         /// <param name="property">The serialized property attached to the dropdown</param>
@@ -49,7 +57,7 @@ namespace EditorAttributes.Editor
         protected virtual string SetDropdownDefaultValue(List<string> collectionValues, SerializedProperty property) => collectionValues.Contains(property.stringValue) ? property.stringValue : collectionValues[0];
 
         /// <summary>
-        /// Sets the value of the property from the dropdown selection
+        /// Sets the value of the property from the dropdown selection.
         /// </summary>
         /// <param name="property">The property attached to the dropdown</param>
         /// <param name="dropdownField">The dropdown field</param>
@@ -62,7 +70,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Sets the value of the dropdown from the property value
+        /// Sets the value of the dropdown from the property value.
         /// </summary>
         /// <param name="trackedProperty">The property attached to the dropdown</param>
         /// <param name="dropdownField">The dropdown field</param>
@@ -79,7 +87,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Gets the display names from the list or dictionary
+        /// Gets the display names from the list or dictionary.
         /// </summary>
         /// <param name="collectionInfo">The member info of the collection</param>
         /// <param name="displayNamesAttribute">The attribute containing the display names</param>
@@ -111,7 +119,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Checks if a collection is a dictionary
+        /// Checks if a collection is a dictionary.
         /// </summary>
         /// <param name="collectionInfo">The member info of the collection</param>
         /// <param name="serializedProperty">The target property</param>
@@ -126,7 +134,7 @@ namespace EditorAttributes.Editor
         }
 
         /// <summary>
-        /// Converts the values of a collection into strings
+        /// Converts the values of a collection into strings.
         /// </summary>
         /// <param name="collectionName">The name of the collection to convert</param>
         /// <param name="serializedProperty">The serialized property</param>
@@ -140,12 +148,12 @@ namespace EditorAttributes.Editor
 
             if (memberInfoValue is Array array)
             {
-                foreach (var item in array)
+                foreach (object item in array)
                     stringList.Add(item == null ? "NULL" : item.ToString());
             }
             else if (memberInfoValue is IList list)
             {
-                foreach (var item in list)
+                foreach (object item in list)
                     stringList.Add(item == null ? "NULL" : item.ToString());
             }
             else if (memberInfoValue is IDictionary dictionary)

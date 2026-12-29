@@ -7,6 +7,9 @@ using EditorAttributes.Editor.Utility;
 
 namespace EditorAttributes.Editor
 {
+#if UNITY_6000_6_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal static class EditorHandles
     {
         internal static Dictionary<string, BoxBoundsHandle> BoundsHandleList = new();

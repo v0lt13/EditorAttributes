@@ -41,7 +41,7 @@ namespace EditorAttributesSamples
 
         [DataTable] public PlayerClass[] playerClasses;
         [Space]
-        [DataTable(true)] public EnemyData[] enemies;
+        [DataTable] public EnemyData[] enemies;
 
         [Title("Level Settings")]
         [EnumButtons] public Season season;

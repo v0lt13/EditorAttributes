@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// A simple unity serializable transform struct that can be used with the DrawHandle Attribute
+    /// A simple unity serializable transform struct that can be used with the DrawHandle Attribute.
     /// </summary>
     [Serializable]
     public struct SimpleTransform
@@ -16,7 +16,7 @@ namespace EditorAttributes
         public readonly Quaternion QuaternionRotation => Quaternion.Euler(rotation);
 
         /// <summary>
-        /// A simple serializable transform struct that can be used with the DrawHandle Attribute
+        /// A simple serializable transform struct that can be used with the DrawHandle Attribute.
         /// </summary>
         /// <param name="position">Input position</param>
         /// <param name="rotation">Input rotation in angles</param>
@@ -29,7 +29,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// A simple serializable transform struct that can be used with the DrawHandle Attribute
+        /// A simple serializable transform struct that can be used with the DrawHandle Attribute.
         /// </summary>
         /// <param name="position">Input position</param>
         /// <param name="rotation">Input rotation</param>
@@ -37,7 +37,7 @@ namespace EditorAttributes
         public SimpleTransform(Vector3 position, Quaternion rotation, Vector3 scale) : this(position, rotation.eulerAngles, scale) { }
 
         /// <summary>
-        /// A simple serializable transform struct that can be used with the DrawHandle Attribute
+        /// A simple serializable transform struct that can be used with the DrawHandle Attribute.
         /// </summary>
         /// <param name="transform">Input transform</param>
         public SimpleTransform(Transform transform) : this(transform.position, transform.eulerAngles, transform.localScale) { }
@@ -47,7 +47,7 @@ namespace EditorAttributes
         public override readonly string ToString() => $"Position: {position}, Rotation: {rotation}, Scale: {scale}";
 
         /// <summary>
-        /// Puts the SimpleTransform values to into a Transform in world space
+        /// Puts the SimpleTransform values to into a Transform in world space.
         /// </summary>
         /// <param name="transform">The transform to put the values into</param>
         public readonly void ToTransform(Transform transform)
@@ -57,7 +57,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Puts the SimpleTransform values to into a Transform in local space
+        /// Puts the SimpleTransform values to into a Transform in local space.
         /// </summary>
         /// <param name="transform">The transform to put the values into</param>
         public readonly void ToLocalTransform(Transform transform)

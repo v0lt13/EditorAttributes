@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Draws a handle for the appropriate type
+    /// Draws a handle for the appropriate type.
     /// </summary>
     public class DrawHandleAttribute : PropertyAttribute, IColorAttribute
     {
@@ -18,7 +18,7 @@ namespace EditorAttributes
         public Space HandleSpace { get; private set; }
 
         /// <summary>
-        /// Draws a handle for the appropriate type
+        /// Draws a handle for the appropriate type.
         /// </summary>
         /// <param name="handleColor">The color of the handle</param>
         /// <param name="handleSpace">In which coordinate space to place the handle</param>
@@ -29,7 +29,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Draws a handle for the appropriate type
+        /// Draws a handle for the appropriate type.
         /// </summary>
         /// <param name="r">Red amount</param>
         /// <param name="g">Green amount</param>
@@ -44,7 +44,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Draws a handle for the appropriate type
+        /// Draws a handle for the appropriate type.
         /// </summary>
         /// <param name="hexColor">The color in hexadecimal</param>
         /// <param name="handleSpace">In which coordinate space to place the handle</param>

@@ -15,7 +15,7 @@ namespace EditorAttributes.Editor
             if (!IsSupportedPropertyType(property))
                 return new HelpBox("The SortingLayerDropdown Attribute can only be attached to int fields", HelpBoxMessageType.Error);
 
-            MaskField maskField = new(property.displayName, GetSortingLayerNames(), property.intValue)
+            MaskField maskField = new(preferredLabel, GetSortingLayerNames(), property.intValue)
             {
                 showMixedValue = property.hasMultipleDifferentValues,
                 tooltip = property.tooltip
@@ -56,7 +56,7 @@ namespace EditorAttributes.Editor
         {
             List<string> layerList = new();
 
-            foreach (var layer in SortingLayer.layers)
+            foreach (SortingLayer layer in SortingLayer.layers)
                 layerList.Add(layer.name);
 
             return layerList;

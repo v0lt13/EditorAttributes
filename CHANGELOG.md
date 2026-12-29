@@ -1,3 +1,22 @@
+EditorAttributes v3.2.0 Changelog:
+
+- Added AnimatorStateDropdown Attribute
+- Added enum support to ConditionalField
+- Added support for null checking in conditional attributes
+- Added button parameter and ShowInInspector Attribute support for Unity objects, serializable objects, enum flags, Color32 and RenderingLayerMask
+- Removed serialization from button parameters, it was barely working
+- Inverted boolean validation checks to be inline with how assertions work, upgrading projects will still use the legacy validation until disabled in the settings
+- DataTable is now drawn as a multi column list
+- CollectionRange now disables the add/remove buttons accordingly
+- Fixed static cleanup warnings
+- Fixed collection alignments in horizontal groups
+- Fixed propertySpace parameter not working in horizontal groups
+- Fixed object fields not displaying their object name in horizontal groups
+- Fixed project settings possibly throwing null error
+- Fixed various issues with the AnimatorParamDropdown Attribute
+- Fixed editor validation throwing an error when validating individual collection elements
+- Fixed disabling the editor extension removing every custom define from the player settings
+
 EditorAttributes v3.1.0 Changelog:
 
 - Minimum required Unity version is now 6.3

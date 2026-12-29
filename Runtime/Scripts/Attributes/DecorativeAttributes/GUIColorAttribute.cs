@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to color the GUI
+    /// Attribute to color the GUI.
     /// </summary>
     [AttributeUsage(AttributeTargets.Field | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
     public class GUIColorAttribute : PropertyAttribute, IColorAttribute
@@ -18,13 +18,13 @@ namespace EditorAttributes
         public GUIColor Color { get; private set; }
 
         /// <summary>
-        /// Attribute to color the GUI
+        /// Attribute to color the GUI.
         /// </summary>
         /// <param name="fieldColor">The color of the GUI</param>
         public GUIColorAttribute(GUIColor fieldColor) => Color = fieldColor;
 
         /// <summary>
-        /// Attribute to color the GUI
+        /// Attribute to color the GUI.
         /// </summary>
         /// <param name="r">Red amount</param>
         /// <param name="g">Green amount</param>
@@ -38,7 +38,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute to color the GUI
+        /// Attribute to color the GUI.
         /// </summary>
         /// <param name="hexColor">The color in hexadecimal</param>
         public GUIColorAttribute(string hexColor) => HexColor = hexColor;

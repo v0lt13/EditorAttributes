@@ -1,8 +1,10 @@
+using System;
 using UnityEngine;
 using UnityEditor;
+using System.Reflection;
 using UnityEngine.UIElements;
 using UnityEditor.UIElements;
-using System.Threading.Tasks;
+using EditorAttributes.Editor.Utility;
 
 namespace EditorAttributes.Editor
 {
@@ -14,127 +16,186 @@ namespace EditorAttributes.Editor
             if (!IsSupportedPropertyType(property))
                 return new HelpBox("The DataTable Attribute can only be attached to serialized structs or classes and collections containing them", HelpBoxMessageType.Error);
 
-            var dataTableAttribute = attribute as DataTableAttribute;
-            VisualElement root = new();
+            bool isCollection = property.isArray;
 
-            property.isExpanded = true;
-
-            if (dataTableAttribute.DrawInBox)
-                ApplyBoxStyle(root);
-
-            root.style.flexDirection = FlexDirection.Row;
-
-            Label label = new(property.displayName)
+            MultiColumnListView table = new()
             {
-                tooltip = property.tooltip,
-                style = {
-                    overflow = Overflow.Hidden,
-                    unityFontStyleAndWeight = FontStyle.Bold,
-                    marginRight = 50f,
-                    maxWidth = 100f,
-                    width = 100f,
-                    alignSelf = Align.Center
-                }
+                headerTitle = preferredLabel,
+                showFoldoutHeader = isCollection,
+                showBoundCollectionSize = isCollection,
+                showAddRemoveFooter = isCollection,
+                showAlternatingRowBackgrounds = AlternatingRowBackground.ContentOnly,
+                virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight,
+                selectionType = isCollection ? SelectionType.Multiple : SelectionType.None,
+                reorderable = isCollection
             };
 
-            root.Add(label);
+            table.columns.resizable = true;
+            table.columns.reorderable = true;
 
-            SerializedProperty serializedProperty = property.Copy();
-
-            int initialDepth = serializedProperty.depth;
-
-            while (serializedProperty.NextVisible(true) && serializedProperty.depth > initialDepth)
+            if (isCollection)
             {
-                if (serializedProperty.depth >= initialDepth + 2) // Skip the X Y Z W properties that are inside Vectors since we draw the vector field ourself
-                    continue;
-
-                VisualElement tableColumn = new();
-                tableColumn.style.flexGrow = 1f;
-                tableColumn.style.flexBasis = 0.1f;
-
-                bool isFoldoutProperty = serializedProperty.propertyType is SerializedPropertyType.Generic or SerializedPropertyType.Vector4;
-
-                // Draw column labels
-                if (dataTableAttribute.ShowLabels && IsFirstCollectionElement(property) && !isFoldoutProperty)
-                {
-                    Label propertyLabel = new(serializedProperty.displayName);
-
-                    propertyLabel.style.overflow = Overflow.Hidden;
-                    propertyLabel.tooltip = serializedProperty.tooltip;
-
-                    tableColumn.Add(propertyLabel);
-                }
-
-                PropertyField propertyField = new(serializedProperty);
-
-                if (isFoldoutProperty)
-                    propertyField.style.marginLeft = 5f;
-
-                propertyField.style.flexGrow = 1f;
-                propertyField.style.marginRight = 10f;
-                propertyField.RemoveFromClassList(BaseField<Void>.alignedFieldUssClassName);
-
-                // Hide all property labels, except for the ones inside types with foldout displays (collections, vector 4, serialized objects)
-                propertyField.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
-                {
-                    if (isFoldoutProperty)
-                    {
-                        UpdateFoldoutPropertyLabels(propertyField);
-
-                        // If the foldout is folded when the editor is drawn, the labels will not be found by the query so we update them when the foldout is unfolded
-                        propertyField.Q<Foldout>().RegisterValueChangedCallback((callback) => UpdateFoldoutPropertyLabels(propertyField));
-                    }
-                    else
-                    {
-                        RemoveGeneratedPropertyLabels(propertyField);
-                    }
-                });
-
-                // If new collection entries are added they will not have the flexGrow value, so we listen for changes to update the labels on the new entries
-                if (serializedProperty.isArray && serializedProperty.propertyType != SerializedPropertyType.String) // Strings are considered arrays but we don't want to include them
-                    propertyField.RegisterValueChangeCallback((callback) => UpdateFoldoutPropertyLabels(propertyField));
-
-                tableColumn.Add(propertyField);
-                root.Add(tableColumn);
+                table.bindingPath = property.propertyPath;
+            }
+            else
+            {
+                table.itemsSource = new int[] { 0 };
+                table.style.backgroundColor = EditorGUIUtility.isProSkin ? new Color(63f / 255f, 63f / 255f, 63f / 255f) : new Color(202f / 255f, 202f / 255f, 202f / 255f);
             }
 
-            return root;
+            if (isCollection && property.arraySize == 0)
+            {
+                CreateEmptyCollectionColumns(table, property);
+            }
+            else
+            {
+                using SerializedProperty element = isCollection ? property.GetArrayElementAtIndex(0) : property.Copy();
+
+                int initialDepth = element.depth;
+                bool enterChildren = true;
+
+                while (element.NextVisible(enterChildren) && element.depth > initialDepth)
+                {
+                    enterChildren = false;
+                    AddColumn(table, property, element.name, element.displayName);
+                }
+            }
+
+            return table;
         }
 
         protected override bool IsSupportedPropertyType(SerializedProperty property) => property.propertyType == SerializedPropertyType.Generic;
 
-        private bool IsFirstCollectionElement(SerializedProperty property)
+        private void CreateEmptyCollectionColumns(MultiColumnListView table, SerializedProperty property)
         {
-            if (property.propertyPath.Contains("Array"))
-                return property.propertyPath.Contains("data[0]");
+            Type collectionType = fieldInfo.FieldType;
+            Type elementType = collectionType.IsArray ? collectionType.GetElementType() : collectionType.GetGenericArguments()[0];
 
-            return true;
+            foreach (FieldInfo field in ReflectionUtils.GetSerializableFields(elementType))
+                AddColumn(table, property, field.Name, ObjectNames.NicifyVariableName(field.Name));
         }
 
-        private async void UpdateFoldoutPropertyLabels(PropertyField propertyField)
+        private void AddColumn(MultiColumnListView table, SerializedProperty property, string propertyName, string displayName)
         {
-            // Wait 1 milisecond to give time for the labels to draw in the inspector before we query them, otherwise they will not be found
-            await Task.Delay(1);
+            bool isCollection = property.isArray;
+            string propertyPath = property.propertyPath;
+            SerializedObject serializedObject = property.serializedObject;
 
-            var labels = propertyField.Query<Label>(className: PropertyField.labelUssClassName).ToList();
-
-            foreach (var label in labels)
+            Column column = new()
             {
-                label.style.flexGrow = 1f;
-                label.style.maxWidth = 100f;
-            }
+                name = propertyName,
+                title = displayName,
+                stretchable = true,
+                resizable = true,
+                sortable = false,
+                minWidth = 60f,
+                makeCell = () => new VisualElement(),
+                bindCell = (cell, index) =>
+                {
+                    cell.Unbind();
+                    cell.Clear();
+
+                    using SerializedProperty tableProperty = serializedObject.FindProperty(propertyPath);
+
+                    if (tableProperty == null || (isCollection && index >= tableProperty.arraySize))
+                        return;
+
+                    using SerializedProperty element = isCollection ? tableProperty.GetArrayElementAtIndex(index) : tableProperty.Copy();
+                    using SerializedProperty cellProperty = element.FindPropertyRelative(propertyName);
+
+                    if (cellProperty == null)
+                        return;
+
+                    cell.Add(CreateCellField(cellProperty));
+                },
+                unbindCell = (cell, index) =>
+                {
+                    cell.Unbind();
+                    cell.Clear();
+                }
+            };
+
+            table.columns.Add(column);
         }
 
-        private async void RemoveGeneratedPropertyLabels(PropertyField propertyField)
+        private VisualElement CreateCellField(SerializedProperty property, bool showLabel = false)
         {
-            await Task.Delay(1);
+            if (!showLabel && property.propertyType == SerializedPropertyType.Generic && !property.isArray)
+            {
+                VisualElement root = new();
 
-            var labels = propertyField.Query<Label>(className: BaseField<Void>.labelUssClassName).ToList();
-            //labels.AddRange(propertyField.Query<Label>(className: BaseField<Void>.labelUssClassName).ToList());
-            //labels.AddRange(propertyField.Query<Label>(className: PopupField<Void>.labelUssClassName).ToList());
+                using SerializedProperty serializedProperty = property.Copy();
 
-            foreach (var label in labels)
-                label.style.display = DisplayStyle.None;
+                int initialDepth = serializedProperty.depth;
+                bool enterChildren = true;
+
+                while (serializedProperty.NextVisible(enterChildren) && serializedProperty.depth > initialDepth)
+                {
+                    enterChildren = false;
+                    root.Add(CreateCellField(serializedProperty, true));
+                }
+
+                root.RegisterCallbackOnce<GeometryChangedEvent>((callback) => UpdateVisualElement(root, () => RemoveFieldAlignment(root), 100L));
+
+                return root;
+            }
+
+            bool isFoldoutProperty = property.propertyType == SerializedPropertyType.Generic;
+
+            PropertyField propertyField = new()
+            {
+                label = showLabel || isFoldoutProperty ? property.displayName : string.Empty,
+                style =
+                {
+                    flexGrow = 1f,
+                    minWidth = 0f,
+                    marginRight = 5f,
+                }
+            };
+
+            propertyField.BindProperty(property.Copy());
+
+            if (isFoldoutProperty)
+            {
+                propertyField.style.paddingLeft = 15f;
+            }
+            else if (!showLabel)
+            {
+                propertyField.style.paddingTop = 2f;
+                propertyField.style.paddingBottom = 2f;
+
+                propertyField.RegisterCallbackOnce<GeometryChangedEvent>((callback) =>
+                {
+                    UpdateVisualElement(propertyField, () =>
+                    {
+                        var label = propertyField.Q<Label>(className: PropertyField.labelUssClassName);
+
+                        if (label != null)
+                            label.style.display = DisplayStyle.None;
+                    }, 100L);
+                });
+            }
+
+            return propertyField;
+        }
+
+        private void RemoveFieldAlignment(VisualElement root)
+        {
+            var alignedFields = root.Query<VisualElement>(className: BaseField<Void>.alignedFieldUssClassName).ToList();
+
+            foreach (VisualElement alignedField in alignedFields)
+            {
+                alignedField.RemoveFromClassList(BaseField<Void>.alignedFieldUssClassName);
+
+                var alignedFieldLabel = alignedField.Q<Label>(className: BaseField<Void>.labelUssClassName);
+
+                if (alignedFieldLabel == null)
+                    continue;
+
+                alignedFieldLabel.style.width = 0f;
+                alignedFieldLabel.style.minWidth = 80f;
+                alignedFieldLabel.style.marginRight = 50f;
+            }
         }
     }
 }

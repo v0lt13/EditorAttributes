@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to clamp a numeric field between two values
+    /// Attribute to clamp a numeric field between two values.
     /// </summary>
     public class ClampAttribute : PropertyAttribute, IMinMaxAxisValueAttribute
     {
@@ -20,14 +20,14 @@ namespace EditorAttributes
         public float MaxValueW { get; private set; }
 
         /// <summary>
-        /// Attribute to clamp a numeric field between two values
+        /// Attribute to clamp a numeric field between two values.
         /// </summary>
         /// <param name="minValue">The min value to clamp</param>
         /// <param name="maxValue">The max value to clamp</param>
         public ClampAttribute(float minValue, float maxValue) : this(minValue, maxValue, minValue, maxValue) { }
 
         /// <summary>
-        /// Attribute to clamp a numeric field between two values
+        /// Attribute to clamp a numeric field between two values.
         /// </summary>
         /// <param name="minValueX">The min value to clamp on X</param>
         /// <param name="maxValueX">The max value to clamp on X</param>
@@ -36,7 +36,7 @@ namespace EditorAttributes
         public ClampAttribute(float minValueX, float maxValueX, float minValueY, float maxValueY) : this(minValueX, maxValueX, minValueY, maxValueY, minValueX, maxValueX) { }
 
         /// <summary>
-        /// Attribute to clamp a numeric field between two values
+        /// Attribute to clamp a numeric field between two values.
         /// </summary>
         /// <param name="minValueX">The min value to clamp on X</param>
         /// <param name="maxValueX">The max value to clamp on X</param>
@@ -47,7 +47,7 @@ namespace EditorAttributes
         public ClampAttribute(float minValueX, float maxValueX, float minValueY, float maxValueY, float minValueZ, float maxValueZ) : this(minValueX, maxValueX, minValueY, maxValueY, minValueZ, maxValueZ, minValueX, maxValueX) { }
 
         /// <summary>
-        /// Attribute to clamp a numeric field between two values
+        /// Attribute to clamp a numeric field between two values.
         /// </summary>
         /// <param name="minValueX">The min value to clamp on X</param>
         /// <param name="maxValueX">The max value to clamp on X</param>

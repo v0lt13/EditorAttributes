@@ -2057,6 +2057,8 @@ MonoBehaviour:
   enumEnableCondition: 2
   willEnableOnState02: 0
   willEnableOnState03: 0
+  objectCondition: {fileID: 0}
+  willEnableIfAssigned: 0
 --- !u!114 &1280597150
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2074,6 +2076,8 @@ MonoBehaviour:
   enumDisableCondition: 1
   willDisableOnState02: 0
   willDisableOnState03: 0
+  objectCondition: {fileID: 0}
+  willDisableIfAssigned: 0
 --- !u!1 &1310779246
 GameObject:
   m_ObjectHideFlags: 0
@@ -3155,6 +3159,8 @@ MonoBehaviour:
   enumShowCondition: 1
   willShowOnState02: 0
   willShowOnState03: 0
+  objectCondition: {fileID: 0}
+  willShowIfAssigned: 0
 --- !u!114 &1950436729
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3172,6 +3178,8 @@ MonoBehaviour:
   enumHideCondition: 0
   willHideOnState02: 0
   willHideOnState03: 0
+  objectCondition: {fileID: 0}
+  willHideIfAssigned: 0
 --- !u!1 &1977957013
 GameObject:
   m_ObjectHideFlags: 0

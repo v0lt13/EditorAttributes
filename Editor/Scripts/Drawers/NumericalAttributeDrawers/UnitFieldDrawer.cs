@@ -22,7 +22,7 @@ namespace EditorAttributes.Editor
                 return new HelpBox($"No conversion found for <b>{unitFieldAttribute.DisplayUnit}</b> to <b>{unitFieldAttribute.ConversionUnit}</b>. You can add custom conversions in the <b>ProjectSettings/EditorAttributes</b> window", HelpBoxMessageType.Error);
 
             Type numericType = GetFieldNumericType(property);
-            VisualElement numericField = CreateFieldForType(numericType, property.displayName, GetConvertedPropertyValue(property, convertedUnit.conversion), property.hasMultipleDifferentValues);
+            VisualElement numericField = CreateFieldForType(numericType, preferredLabel, GetConvertedPropertyValue(property, convertedUnit.conversion), property.hasMultipleDifferentValues);
 
             numericField.TrackPropertyValue(property, (trackedProperty) => SetFieldValue(numericField, GetConvertedPropertyValue(trackedProperty, convertedUnit.conversion)));
             RegisterValueChangedCallbackByType(numericType, numericField, (value) => SetNumericPropertyValue(property, value, convertedUnit.conversion));
@@ -31,7 +31,7 @@ namespace EditorAttributes.Editor
             {
                 var inputFields = numericField.Query<VisualElement>(className: TextInputBaseField<Void>.inputUssClassName).ToList();
 
-                foreach (var inputField in inputFields)
+                foreach (VisualElement inputField in inputFields)
                 {
                     Label unitLabel = new(convertedUnit.unitLabel)
                     {

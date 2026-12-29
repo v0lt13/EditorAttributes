@@ -1,10 +1,10 @@
+using System;
 using UnityEngine;
 using UnityEditor;
 using System.Reflection;
 using UnityEngine.UIElements;
 using UnityEditor.UIElements;
 using EditorAttributes.Editor.Utility;
-using System;
 
 namespace EditorAttributes.Editor
 {
@@ -57,9 +57,9 @@ namespace EditorAttributes.Editor
                 groupElement.style.flexGrow = 1f;
                 groupElement.style.flexBasis = 0.1f;
 
-                // Don't add margins to the last property in the group
-                if (Array.IndexOf(horizontalGroup.FieldsToGroup, variableName) != horizontalGroup.FieldsToGroup.Length - 1)
-                    groupBox.style.marginRight = 10f;
+                // Don't add padding to the first property in the group unless it's an array so the foldout arrow doesn't clip out of the box
+                if (Array.IndexOf(horizontalGroup.FieldsToGroup, variableName) != 0 || variableProperty.isArray)
+                    groupBox.style.paddingLeft = 15f;
 
                 if (hideLabelAttribute == null)
                 {
@@ -127,8 +127,13 @@ namespace EditorAttributes.Editor
 
                         if (propertyLabel != null)
                         {
-                            if (!propertyLabel.parent.ClassListContains(BaseCompositeField<Void, IntegerField, int>.fieldUssClassName)) // Do not remove the label from composite fields
-                                propertyLabel.RemoveFromHierarchy();
+                            bool isCompositeLabel = propertyLabel.parent.ClassListContains(BaseCompositeField<Void, IntegerField, int>.fieldUssClassName);
+                            bool isObjectLabel = propertyLabel.ClassListContains("unity-object-field-display__label");
+
+                            if (isCompositeLabel || isObjectLabel) // Do not remove the label from composite fields or object displays
+                                return;
+
+                            propertyLabel.RemoveFromHierarchy();
                         }
                     }
                     else
@@ -136,7 +141,7 @@ namespace EditorAttributes.Editor
                         var alignedFields = propertyField.Query<VisualElement>(className: BaseField<Void>.alignedFieldUssClassName).ToList();
 
                         // Fix alignment issues with fields inside foldouts
-                        foreach (var alignedField in alignedFields)
+                        foreach (VisualElement alignedField in alignedFields)
                         {
                             alignedField.RemoveFromClassList(BaseField<Void>.alignedFieldUssClassName);
 

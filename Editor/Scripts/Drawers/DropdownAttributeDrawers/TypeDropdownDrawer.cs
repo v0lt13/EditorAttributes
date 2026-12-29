@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEditor;
 using UnityEngine.UIElements;
@@ -86,7 +87,7 @@ namespace EditorAttributes.Editor
                 (_, _) => TypeCache.GetTypesDerivedFrom(typeDropdownAttribute.BaseTypeFilter, typeDropdownAttribute.AssemblyName),
             };
 
-            foreach (var item in typeCollection)
+            foreach (Type item in typeCollection)
             {
                 if (typeDropdownAttribute.AssemblyName == string.Empty && !item.IsVisible)
                     continue;

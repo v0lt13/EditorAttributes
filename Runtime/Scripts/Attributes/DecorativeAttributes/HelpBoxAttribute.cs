@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to display a help box
+    /// Attribute to display a help box.
     /// </summary>
     public class HelpBoxAttribute : PropertyAttribute, IDynamicStringAttribute
     {
@@ -14,7 +14,7 @@ namespace EditorAttributes
         public StringInputMode StringInputMode { get; private set; }
 
         /// <summary>
-        /// Attribute to display a help box
+        /// Attribute to display a help box.
         /// </summary>
         /// <param name="message">The message to display</param>
         /// <param name="messageType">The type of the message</param>

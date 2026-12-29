@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to display the specified fields in a toggleble group
+    /// Attribute to display the specified fields in a toggleble group.
     /// </summary>
     public class ToggleGroupAttribute : PropertyAttribute
     {
@@ -13,7 +13,7 @@ namespace EditorAttributes
         public string[] FieldsToGroup { get; private set; }
 
         /// <summary>
-        /// Attribute to display the specified fields in a toggleble group
+        /// Attribute to display the specified fields in a toggleble group.
         /// </summary>
         /// <param name="groupName">The name of the group</param>
         /// <param name="fieldsToGroup">The name of the fields to group</param>
@@ -25,7 +25,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute to display the specified fields in a toggleble group
+        /// Attribute to display the specified fields in a toggleble group.
         /// </summary>
         /// <param name="groupName">The name of the group</param>
         /// <param name="drawInBox">Draw the fields in the group in a nice box</param>

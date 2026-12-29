@@ -14,7 +14,7 @@ namespace EditorAttributes.Editor
             if (!IsSupportedPropertyType(property))
                 return new HelpBox("The TagDropdown Attribute can only be attached to string fields", HelpBoxMessageType.Error);
 
-            TagField tagField = new(property.displayName, DoesStringValueContainTag(property.stringValue) ? property.stringValue : "Untagged")
+            TagField tagField = new(preferredLabel, DoesStringValueContainTag(property.stringValue) ? property.stringValue : "Untagged")
             {
                 showMixedValue = property.hasMultipleDifferentValues,
                 tooltip = property.tooltip
@@ -63,7 +63,7 @@ namespace EditorAttributes.Editor
 
         private bool DoesStringValueContainTag(string stringValue)
         {
-            foreach (var tag in InternalEditorUtility.tags)
+            foreach (string tag in InternalEditorUtility.tags)
             {
                 if (stringValue == tag)
                     return true;

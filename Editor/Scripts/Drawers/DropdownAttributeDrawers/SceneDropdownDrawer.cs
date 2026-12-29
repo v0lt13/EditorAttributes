@@ -100,7 +100,7 @@ namespace EditorAttributes.Editor
                 return sceneList;
             }
 
-            foreach (var scene in activeSceneList)
+            foreach (string scene in activeSceneList)
             {
                 string sceneName = scene.Split('/')[^1].Split('.')[0]; // Remove the asset paths and file extension from the name
 

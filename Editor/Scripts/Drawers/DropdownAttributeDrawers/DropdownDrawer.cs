@@ -90,11 +90,13 @@ namespace EditorAttributes.Editor
 
         protected override DropdownField CreateDropdownField(List<string> choices, SerializedProperty property)
         {
-            DropdownField dropdownField = IsCollectionValid(choices) ? new(property.displayName, choices, GetDefaultValueIndex(propertyValues, property)) : new(property.displayName, nullList, 0);
+            DropdownField dropdownField = IsCollectionValid(choices) ? new(preferredLabel, choices, GetDefaultValueIndex(propertyValues, property)) : new(preferredLabel, nullList, 0);
 
             dropdownField.tooltip = property.tooltip;
             dropdownField.showMixedValue = property.hasMultipleDifferentValues;
-            dropdownField.AddToClassList(BaseField<Void>.alignedFieldUssClassName);
+
+            if (!string.IsNullOrEmpty(preferredLabel))
+                dropdownField.AddToClassList(BaseField<Void>.alignedFieldUssClassName);
 
             AddPropertyContextMenu(dropdownField, property);
 

@@ -40,7 +40,7 @@ namespace EditorAttributes.Editor
         {
             List<string> stringList = new();
 
-            foreach (var field in tabGroupAttribute.FieldsToGroup)
+            foreach (string field in tabGroupAttribute.FieldsToGroup)
             {
                 SerializedProperty fieldProperty = FindNestedProperty(property, GetSerializedPropertyName(field, property));
 

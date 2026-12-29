@@ -64,6 +64,9 @@ namespace EditorAttributes.Editor
         public override int GetHashCode() => unitName.GetHashCode();
     }
 
+#if UNITY_6000_6_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal class UnitConverter
     {
         internal string from;
@@ -352,9 +355,9 @@ namespace EditorAttributes.Editor
             {
                 List<UnitDefinition> unitDefinitions = group.ToList();
 
-                foreach (var fromDefinition in unitDefinitions)
+                foreach (UnitDefinition fromDefinition in unitDefinitions)
                 {
-                    foreach (var toDefinition in unitDefinitions)
+                    foreach (UnitDefinition toDefinition in unitDefinitions)
                     {
                         double conversion = fromDefinition.baseFactor != 0d ? fromDefinition.baseFactor / toDefinition.baseFactor : 0d;
 

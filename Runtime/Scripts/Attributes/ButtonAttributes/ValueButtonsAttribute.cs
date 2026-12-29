@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to display a collection of values in toggleble buttons
+    /// Attribute to display a collection of values in toggleble buttons.
     /// </summary>
     public class ValueButtonsAttribute : PropertyAttribute, IDisplayNamesAttribute
     {
@@ -13,7 +13,7 @@ namespace EditorAttributes
         public string[] DisplayNames { get; private set; }
 
         /// <summary>
-        /// Attribute to display a collection of values in toggleble buttons
+        /// Attribute to display a collection of values in toggleble buttons.
         /// </summary>
         /// <param name="collectionName">The name of the collection</param>
         /// <param name="buttonsHeight">The height of the selection buttons in pixels</param>
@@ -26,7 +26,7 @@ namespace EditorAttributes
         }
 
         /// <summary>
-        /// Attribute to display a collection of values in toggleble buttons
+        /// Attribute to display a collection of values in toggleble buttons.
         /// </summary>
         /// <param name="collectionName">The name of the collection</param>
         /// <param name="displayNames">Change the display name for each button</param>

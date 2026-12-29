@@ -1,3 +1,5 @@
+using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEditor.Build;
@@ -5,23 +7,32 @@ using UnityEngine.UIElements;
 using UnityEditor.UIElements;
 using System.Collections.Generic;
 using FilePath = UnityEditor.FilePathAttribute;
-using System.Linq;
 
 namespace EditorAttributes.Editor
 {
-    [@FilePath("ProjectSettings/EditorAttributes/EditorAttributesSettings.asset", FilePath.Location.ProjectFolder)]
+    [@FilePath("ProjectSettings/EditorAttributesSettings.asset", FilePath.Location.ProjectFolder)]
     internal class EditorAttributesSettings : ScriptableSingleton<EditorAttributesSettings>
     {
+        private const int CURRENT_SETTINGS_VERSION = 1;
+
+        [SerializeField, HideInInspector] private int settingsVersion;
+
         [Tooltip("Disables the drawing of the editor by the editor extension script, usefull if you want to override the base UnityEngine.Object yourself.\nNote that some attributes like Button, PropertyOrder and ShowInInspector will stop working.")]
         [SerializeField] internal bool disableEditorExtension;
 
-        [Tooltip("Disables automatic validation when building the project")]
+        [Tooltip("Disables automatic validation when building the project.")]
         [SerializeField] internal bool disableBuildValidation;
 
-        [Tooltip("Time in milliseconds to wait for the asset preview to load, increase this value if the previews are not showing up")]
+        [Tooltip("Use the legacy validation behavior where boolean conditions returning true indicate a validation failure.")]
+        [MessageBox("You are currently using the legacy boolean validation evaluation where boolean conditions returning true indicate a validation failure. " +
+            "You should disable this setting and migrate all your project validations to be inverted. " +
+            "This option will be removed in the future and the new validation evaluation will be the default for all projects.", nameof(useLegacyBooleanValidation), MessageMode.Warning)]
+        [SerializeField] internal bool useLegacyBooleanValidation;
+
+        [Tooltip("Time in milliseconds to wait for the asset preview to load, increase this value if the previews are not showing up.")]
         [SerializeField, Suffix("ms")] internal int assetPreviewLoadTime = 20;
 
-        [Space, Tooltip("Define custom units for use with UnitField Attribute")]
+        [Space, Tooltip("Define custom units for use with UnitField Attribute.")]
         [SerializeField, DataTable] internal UnitDefinition[] customUnitDefinitions;
 
         [MessageBox(nameof(messageBoxText), nameof(CheckValidUnitDefinitions), MessageMode.Warning, StringInputMode.Dynamic)]
@@ -30,6 +41,27 @@ namespace EditorAttributes.Editor
         private string messageBoxText;
 
         void OnValidate() => UnitConverter.UnitConversionMap = UnitConverter.GenerateConversionMap();
+
+        [InitializeOnLoadMethod]
+        private static void InitializeSettings()
+        {
+            bool settingsExist = File.Exists(GetFilePath());
+
+            if (instance.settingsVersion >= CURRENT_SETTINGS_VERSION)
+                return;
+
+            if (settingsExist)
+                instance.MigrateSettings();
+
+            instance.settingsVersion = CURRENT_SETTINGS_VERSION;
+            instance.SaveSettings();
+        }
+
+        private void MigrateSettings()
+        {
+            if (settingsVersion < 1)
+                useLegacyBooleanValidation = true;
+        }
 
         internal void AddCustomDefinitions()
         {
@@ -40,7 +72,7 @@ namespace EditorAttributes.Editor
             if (customUnitDefinitions == null)
                 return;
 
-            foreach (var customUnitDefinition in customUnitDefinitions)
+            foreach (UnitDefinition customUnitDefinition in customUnitDefinitions)
             {
                 if (string.IsNullOrWhiteSpace(customUnitDefinition.unitName) || string.IsNullOrWhiteSpace(customUnitDefinition.unitLabel))
                     continue;
@@ -65,7 +97,7 @@ namespace EditorAttributes.Editor
             if (customUnitDefinitions == null)
                 return false;
 
-            foreach (var customUnitDefinition in customUnitDefinitions)
+            foreach (UnitDefinition customUnitDefinition in customUnitDefinitions)
             {
                 if (string.IsNullOrWhiteSpace(customUnitDefinition.unitName))
                 {
@@ -93,12 +125,13 @@ namespace EditorAttributes.Editor
 
     internal class EditorAttributesSettingsProvider : SettingsProvider
     {
+        private const string EDITOR_EXTENSION_DEFINE = "DISABLE_EDITOR_EXTENTION";
+
         internal EditorAttributesSettingsProvider(string path, SettingsScope scope) : base(path, scope) { }
 
         public override void OnActivate(string searchContext, VisualElement rootElement)
         {
             SerializedObject serializedObject = new(EditorAttributesSettings.instance);
-            VisualElement settingsContainer = new();
 
             Label header = new("Editor Attributes")
             {
@@ -135,40 +168,13 @@ namespace EditorAttributes.Editor
 
             InspectorElement inspectorElement = new(serializedObject);
 
-            inspectorElement.Q<ObjectField>("unity-input-m_Script").parent.RemoveFromHierarchy(); // Remove the auto-generated script field
-
-            inspectorElement.Q<Toggle>("unity-input-disableEditorExtension").RegisterValueChangedCallback((changeEvent) =>
-            {
-                const string DisableEditorExtensionDefine = "DISABLE_EDITOR_EXTENTION";
-
-                if (changeEvent.newValue) // Enabled
-                {
-                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Standalone, DisableEditorExtensionDefine);
-                }
-                else // Disabled
-                {
-                    PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone, out string[] defines);
-
-                    defines = defines.Where((define) => define != DisableEditorExtensionDefine).ToArray();
-
-                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Standalone, defines);
-                }
-            });
-
-            Button clearParamsButton = new(() => ButtonDrawer.ClearAllParamsData())
-            {
-                text = "Delete Buttons Parameter Data",
-                tooltip = "Deletes all buttons parameter data stored in ProjectSettings/EditorAttributes",
-                style = { marginTop = 10f }
-            };
+            inspectorElement.Q<ObjectField>("unity-input-m_Script")?.parent.RemoveFromHierarchy(); // Remove the auto-generated script field
+            inspectorElement.Q<Toggle>("unity-input-disableEditorExtension").RegisterValueChangedCallback((changeEvent) => ToggleExtensionDefine(changeEvent.newValue));
 
             header.Add(helpButton);
 
-            settingsContainer.Add(inspectorElement);
-            settingsContainer.Add(clearParamsButton);
-
             rootElement.Add(header);
-            rootElement.Add(settingsContainer);
+            rootElement.Add(inspectorElement);
         }
 
         public override void OnDeactivate() => EditorAttributesSettings.instance.SaveSettings();
@@ -178,5 +184,29 @@ namespace EditorAttributes.Editor
         {
             keywords = new HashSet<string>(new[] { "EditorAttributes", "Editor", "Attributes" })
         };
+
+        private void ToggleExtensionDefine(bool toggle)
+        {
+            NamedBuildTarget target = NamedBuildTarget.FromBuildTargetGroup(EditorUserBuildSettings.selectedBuildTargetGroup);
+            string currentDefines = PlayerSettings.GetScriptingDefineSymbols(target);
+
+            List<string> listedDefines = currentDefines.Split(';').Where((define) => !string.IsNullOrWhiteSpace(define)).ToList();
+
+            if (toggle)
+            {
+                if (!listedDefines.Contains(EDITOR_EXTENSION_DEFINE))
+                    listedDefines.Add(EDITOR_EXTENSION_DEFINE);
+            }
+            else
+            {
+                listedDefines.Remove(EDITOR_EXTENSION_DEFINE);
+            }
+
+            string newDefines = string.Join(";", listedDefines);
+
+            // Avoid triggering a recompile when nothing has changed.
+            if (newDefines != currentDefines)
+                PlayerSettings.SetScriptingDefineSymbols(target, newDefines);
+        }
     }
 }

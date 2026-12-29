@@ -1,6 +1,6 @@
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Animations;
+using System.Collections.Generic;
 
 namespace EditorAttributes.Editor
 {
@@ -16,7 +16,7 @@ namespace EditorAttributes.Editor
             foreach (var parameter in controller.parameters)
             {
                 choices.Add(parameter.name);
-                _animatorHashToName[parameter.nameHash] = parameter.name;
+                animatorHashToName[parameter.nameHash] = parameter.name;
             }
 
             return choices;

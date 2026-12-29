@@ -22,7 +22,7 @@ namespace EditorAttributes.Editor
 
             VisualElement root = new();
             PropertyField propertyField = CreatePropertyField(property);
-            HelpBox helpBox = new($"The field <b>{property.displayName}</b> must be assigned", HelpBoxMessageType.Error);
+            HelpBox helpBox = new($"The field <b>{preferredLabel}</b> must be assigned", HelpBoxMessageType.Error);
             Button fixButton = new(() => FixNullReference(property, requiredAttribute)) { text = "Fix" };
 
             if (requiredAttribute.FixMode != ReferenceFixMode.None)
@@ -45,7 +45,7 @@ namespace EditorAttributes.Editor
         {
             Type memberType = ReflectionUtils.GetMemberInfoType(ReflectionUtils.GetValidMemberInfo(property.name, property));
 
-            foreach (var target in property.serializedObject.targetObjects)
+            foreach (Object target in property.serializedObject.targetObjects)
             {
                 if (!IsReferenceFixValid(property, target.GetType(), requiredAttribute))
                     return;

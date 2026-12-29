@@ -3,7 +3,7 @@ using UnityEngine;
 namespace EditorAttributes
 {
     /// <summary>
-    /// Attribute to draw a fully customizable header
+    /// Attribute to draw a fully customizable header.
     /// </summary>
     public class TitleAttribute : PropertyAttribute, IDynamicStringAttribute
     {
@@ -17,7 +17,7 @@ namespace EditorAttributes
         public StringInputMode StringInputMode { get; private set; }
 
         /// <summary>
-        /// Attribute to draw a fully customizable header
+        /// Attribute to draw a fully customizable header.
         /// </summary>
         /// <param name="title">The text of the title</param>
         /// <param name="titleSize">The size of the title font</param>
